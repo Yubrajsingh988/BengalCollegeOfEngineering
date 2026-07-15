@@ -23,6 +23,7 @@ const {
 
 const { getUnifiedQueueController, getQueueByTypeController, decideApprovalController } = require("../controllers/adminApproval.controller");
 const { getOverviewController, getUserStatsController, getPendingCountsController } = require("../controllers/adminDashboard.controller");
+const { getAIUsageController } = require("../controllers/adminAIUsage.controller"); // NEW
 const { broadcastController } = require("../controllers/adminSystem.controller");
 const { getAuditLogsController } = require("../controllers/adminAuditLog.controller");
 
@@ -52,6 +53,7 @@ router.use(authMiddleware, allowRoles("admin"));
 router.get("/dashboard/overview", getOverviewController);
 router.get("/dashboard/users", getUserStatsController);
 router.get("/dashboard/pending-counts", getPendingCountsController);
+router.get("/dashboard/ai-usage", getAIUsageController); // NEW — AI usage widget
 
 // ─────────────────────────────────────────
 // User Management

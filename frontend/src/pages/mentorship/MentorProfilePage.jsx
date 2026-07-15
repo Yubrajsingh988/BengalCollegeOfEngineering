@@ -91,10 +91,10 @@ export default function MentorProfilePage() {
                     {displayRole} {displayCompany ? `at ${displayCompany}` : ''}
                   </p>
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em] bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-[0.14em] bg-emerald-50 text-emerald-700 border border-emerald-200">
                       Mentor Profile
                     </span>
-                    <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em] bg-slate-50 text-slate-700 border border-slate-200">
+                    <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-[0.14em] bg-slate-50 text-slate-700 border border-slate-200">
                       {verificationStatus === 'verified' ? 'Verified' : 'Pending Review'}
                     </span>
                   </div>
@@ -201,8 +201,8 @@ export default function MentorProfilePage() {
               className="relative w-full max-w-lg bg-white rounded-[1.75rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
             >
               <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
-                <h3 className="text-xl font-bold text-slate-900">Request Mentorship</h3>
-                <button onClick={() => setIsModalOpen(false)} className="p-2 text-slate-400 hover:text-slate-600 bg-white rounded-full shadow-sm hover:shadow transition-all">
+                <h2 className="text-xl font-bold text-slate-900">Request Mentorship</h2>
+                <button onClick={() => setIsModalOpen(false)} className="p-2 text-slate-500 hover:text-slate-600 bg-white rounded-full shadow-sm hover:shadow transition-all">
                   <X className="w-5 h-5" />
                 </button>
               </div>

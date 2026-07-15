@@ -56,6 +56,7 @@ const changePassword = async ({
   user.lockUntil = null;
   user.lastSeenAt = new Date();
   user.tokenVersion += 1;
+  user.refreshTokens = [];
 
   await user.save();
 

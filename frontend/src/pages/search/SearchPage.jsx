@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useSearchParams, Link } from 'react-router-dom';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, X, SlidersHorizontal, Users, GraduationCap, ChevronDown } from 'lucide-react';
 import { searchUsers, searchSuggestions } from '../../api/search.api';
+import { getSearchIntent } from '../../api/ai.api';
+import AIBadge from '../../components/ai/AIBadge';
 import SearchUserCard from './components/SearchUserCard';
 import Pagination from '../../components/ui/Pagination';
 import EmptyState from '../../components/ui/EmptyState';
@@ -51,6 +53,19 @@ export default function SearchPage() {
 
   const suggestions = suggestionsData?.data?.suggestions || suggestionsData?.data || [];
 
+  const [smartSuggestion, setSmartSuggestion] = useState(null);
+
+  const intentMut = useMutation({
+    mutationFn: getSearchIntent,
+    onSuccess: (res) => {
+      if (res?.data?.intent && res.data.intent !== 'general') {
+        setSmartSuggestion(res.data);
+      } else {
+        setSmartSuggestion(null);
+      }
+    }
+  });
+
   // Click outside to close suggestions
   useEffect(() => {
     const handleClick = (e) => {
@@ -67,6 +82,10 @@ export default function SearchPage() {
     setShowSuggestions(false);
     updateFilter('q', query);
     updateFilter('page', 1);
+    
+    if (query.trim().length > 5) {
+      intentMut.mutate(query);
+    }
   };
 
   const updateFilter = (key, value) => {
@@ -130,7 +149,7 @@ export default function SearchPage() {
               />
               <div className="absolute right-3 flex items-center gap-2">
                 {query && (
-                  <button type="button" onClick={() => setQuery('')} className="p-2 text-slate-400 hover:text-slate-600 transition-colors">
+                  <button type="button" onClick={() => setQuery('')} className="p-2 text-slate-500 hover:text-slate-600 transition-colors">
                     <X className="w-5 h-5" />
                   </button>
                 )}
@@ -163,14 +182,14 @@ export default function SearchPage() {
                       className="flex items-center gap-4 p-4 hover:bg-indigo-50/50 cursor-pointer transition-colors"
                     >
                       <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold overflow-hidden border border-indigo-200 shrink-0">
-                        {s.avatar ? <img src={s.avatar} alt="avatar" className="w-full h-full object-cover" /> : s.fullName?.charAt(0)}
+                        {s.avatar ? <img loading="lazy" src={s.avatar} alt="avatar" className="w-full h-full object-cover" /> : s.fullName?.charAt(0)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-slate-900 text-sm truncate">{s.fullName}</p>
                         <p className="text-xs text-slate-500 font-medium truncate">{s.headline || s.currentRole}</p>
                       </div>
                       {s.role && (
-                         <span className="px-2 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold uppercase rounded-lg">
+                         <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs font-bold uppercase rounded-lg">
                            {s.role}
                          </span>
                       )}
@@ -210,7 +229,7 @@ export default function SearchPage() {
 
           {/* Role Filter */}
           <div className="space-y-3">
-            <label className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-2">
+            <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
               <Users className="w-3.5 h-3.5" /> Role
             </label>
             <div className="flex flex-col gap-2">
@@ -239,7 +258,7 @@ export default function SearchPage() {
 
           {/* Branch Filter */}
           <div className="space-y-3">
-            <label className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-2">
+            <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
               <GraduationCap className="w-3.5 h-3.5" /> Branch / Department
             </label>
             <div className="relative">
@@ -255,13 +274,13 @@ export default function SearchPage() {
                 <option value="Mechanical">Mechanical</option>
                 <option value="Civil">Civil</option>
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
             </div>
           </div>
 
           {/* Passout Year */}
           <div className="space-y-3">
-            <label className="text-xs font-black text-slate-400 uppercase tracking-wider flex items-center gap-2">
+            <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
               <GraduationCap className="w-3.5 h-3.5" /> Class Of (Year)
             </label>
             <input
@@ -295,6 +314,26 @@ export default function SearchPage() {
 
         {/* ── Results Grid ── */}
         <div className="flex-1 w-full space-y-6">
+          {smartSuggestion && (
+            <div className="bg-indigo-50 border border-indigo-200 p-5 rounded-2xl shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <AIBadge confidence={smartSuggestion.confidence} source={smartSuggestion.source} />
+                  <span className="text-sm font-bold text-indigo-900">Smart Suggestion</span>
+                </div>
+                <p className="text-indigo-800 font-medium text-sm">
+                  {smartSuggestion.message || "It looks like you're looking for career advice."}
+                </p>
+              </div>
+              <Link 
+                to={smartSuggestion.redirectUrl || "/profile/career-assistant"} 
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors whitespace-nowrap text-sm shadow-sm"
+              >
+                {smartSuggestion.buttonText || "Go to Career Assistant"}
+              </Link>
+            </div>
+          )}
+
           <div className="hidden md:flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p className="font-bold text-slate-700">
               Showing <span className="text-indigo-600">{users.length}</span> of {meta.total} results

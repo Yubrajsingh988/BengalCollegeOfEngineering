@@ -54,7 +54,7 @@ function ProfileCompletionWidget() {
           </div>
           <div className="flex flex-wrap gap-1.5 mb-4">
             {missing.map((m, i) => (
-              <span key={i} className="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200">
+              <span key={i} className="text-xs font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200">
                 Missing: {m}
               </span>
             ))}
@@ -92,9 +92,9 @@ function JobCard({ job, onApply, userRole, index }) {
             <Building2 className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900 text-lg leading-tight group-hover:text-[#635BFF] transition-colors">
+            <h2 className="font-semibold text-slate-900 text-lg leading-tight group-hover:text-[#635BFF] transition-colors">
               {job.title}
-            </h3>
+            </h2>
             <div className="flex items-center gap-1.5 text-slate-500 text-sm mt-1">
               <span>{job.company}</span>
               {job.metadata?.verifiedCompany && (
@@ -133,7 +133,7 @@ function JobCard({ job, onApply, userRole, index }) {
       <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-sm text-slate-500 mb-6 relative z-10">
         {job.location && (
           <div className="flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-slate-400" /> <span className="truncate">{job.location}</span>
+            <MapPin className="w-4 h-4 text-slate-500" /> <span className="truncate">{job.location}</span>
           </div>
         )}
         {job.isSalaryVisible && (job.salaryMin || job.salaryMax) && (
@@ -145,11 +145,11 @@ function JobCard({ job, onApply, userRole, index }) {
           </div>
         )}
         <div className="flex items-center gap-1.5">
-          <Users className="w-4 h-4 text-slate-400" /> {job.applicationCount || 0} Applied
+          <Users className="w-4 h-4 text-slate-500" /> {job.applicationCount || 0} Applied
         </div>
         {job.deadline && (
           <div className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-slate-400" />
+            <Clock className="w-4 h-4 text-slate-500" />
             {new Date(job.deadline) > new Date() ? `Till ${new Date(job.deadline).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : "Expired"}
           </div>
         )}
@@ -287,13 +287,13 @@ export default function JobListPage() {
             className="max-w-3xl mx-auto bg-white/80 backdrop-blur-xl border border-slate-200 p-2 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col sm:flex-row gap-2"
           >
             <div className="relative flex-1 flex items-center">
-              <Search className="absolute left-4 w-5 h-5 text-slate-400" />
+              <Search className="absolute left-4 w-5 h-5 text-slate-500" />
               <input
                 type="text"
                 placeholder="Job title, keywords, or company..."
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                className="w-full bg-transparent border-none focus:ring-0 pl-12 pr-4 py-3 text-slate-900 font-medium placeholder:text-slate-400 outline-none"
+                className="w-full bg-transparent border-none focus:ring-0 pl-12 pr-4 py-3 text-slate-900 font-medium placeholder:text-slate-500 outline-none"
               />
             </div>
             <div className="flex gap-2">
@@ -360,12 +360,12 @@ export default function JobListPage() {
                 {canApply && <ProfileCompletionWidget />}
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-6 mb-6">
                   <div>
-                    <h3 className="font-semibold text-slate-900 mb-3 flex items-center justify-between">
+                    <h2 className="font-semibold text-slate-900 mb-3 flex items-center justify-between">
                       Filters
                       <button onClick={() => { setFilters({ category: "", employmentType: "", isRemote: "" }); setPage(1); }} className="text-xs text-[#635BFF] font-medium hover:underline">
                         Reset All
                       </button>
-                    </h3>
+                    </h2>
                   </div>
 
                   <div className="space-y-4">
@@ -416,12 +416,12 @@ export default function JobListPage() {
               {canApply && <ProfileCompletionWidget />}
               <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-6">
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-3 flex items-center justify-between">
+                  <h2 className="font-semibold text-slate-900 mb-3 flex items-center justify-between">
                   Filters
                   <button onClick={() => setFilters({ category: "", employmentType: "", isRemote: "" })} className="text-xs text-[#635BFF] font-medium hover:underline">
                     Reset All
                   </button>
-                </h3>
+                </h2>
               </div>
 
               <div className="space-y-4">
@@ -479,9 +479,9 @@ export default function JobListPage() {
             ) : filtered.length === 0 ? (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl p-16 text-center border border-slate-200 shadow-sm">
                 <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Search className="w-8 h-8 text-slate-400" />
+                  <Search className="w-8 h-8 text-slate-500" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">No matching jobs found</h3>
+                <h2 className="text-xl font-bold text-slate-900 mb-2">No matching jobs found</h2>
                 <p className="text-slate-500 max-w-md mx-auto mb-8">
                   We couldn't find any opportunities matching your current filters or search terms. Try adjusting them to see more results.
                 </p>

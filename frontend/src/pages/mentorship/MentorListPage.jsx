@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Filter, SlidersHorizontal } from 'lucide-react';
-import { listMentors } from '../../api/mentorship.api';
+import { Search, Filter, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { listMentors, getAIRankedMentors } from '../../api/mentorship.api';
 import MentorCard from './components/MentorCard';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useAuth } from '../../hooks/useAuth';
@@ -17,18 +17,24 @@ export default function MentorListPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDomain, setSelectedDomain] = useState('');
   const [isVerified, setIsVerified] = useState(false);
+  const [useAiRanking, setUseAiRanking] = useState(false);
   const { user } = useAuth();
   
   const debouncedSearch = useDebounce(searchTerm, 500);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['mentors', debouncedSearch, selectedDomain, isVerified],
+    queryKey: ['mentors', debouncedSearch, selectedDomain, isVerified, useAiRanking],
     queryFn: async () => {
       const params = {};
       if (debouncedSearch) params.q = debouncedSearch;
       if (selectedDomain) params.domain = selectedDomain;
       // If checkbox checked, request true. Else pass nothing (or false if we want everything)
       if (isVerified) params.isVerified = true;
+      
+      if (useAiRanking) {
+        const res = await getAIRankedMentors(params);
+        return res.data;
+      }
       
       const res = await listMentors(params);
       return res.data;
@@ -89,7 +95,7 @@ export default function MentorListPage() {
             
             <div className="w-full md:w-[400px]">
               <div className="relative group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-primary-500 transition-colors" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-500 transition-colors" />
                 <input
                   type="text"
                   placeholder="Search by name, role, or company..."
@@ -103,15 +109,15 @@ export default function MentorListPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-6">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">Focus</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Focus</p>
               <p className="text-sm font-bold text-slate-800 mt-1">Career guidance and skill growth</p>
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">Access</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Access</p>
               <p className="text-sm font-bold text-slate-800 mt-1">Verified mentors only if needed</p>
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">Mode</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Mode</p>
               <p className="text-sm font-bold text-slate-800 mt-1">Request, review, then schedule</p>
             </div>
           </div>
@@ -135,18 +141,33 @@ export default function MentorListPage() {
               </select>
             </div>
 
-            <label className="flex items-center gap-3 cursor-pointer bg-white border border-slate-200 px-5 py-2.5 rounded-xl hover:border-primary-200 transition-colors">
-              <div className="relative flex items-center">
-                <input
-                  type="checkbox"
-                  checked={isVerified}
-                  onChange={(e) => setIsVerified(e.target.checked)}
-                  className="peer sr-only"
-                />
-                <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
-              </div>
-              <span className="text-sm font-bold text-slate-700">Verified Only</span>
-            </label>
+            <div className="flex items-center gap-4 flex-wrap mt-4 sm:mt-0">
+              <label className="flex items-center gap-3 cursor-pointer bg-white border border-slate-200 px-4 py-2.5 rounded-xl hover:border-slate-300 transition-colors shadow-sm">
+                <div className="relative flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={isVerified}
+                    onChange={(e) => setIsVerified(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                </div>
+                <span className="text-sm font-bold text-slate-700">Verified</span>
+              </label>
+
+              <label className="flex items-center gap-3 cursor-pointer bg-indigo-50 border border-indigo-200 px-4 py-2.5 rounded-xl hover:bg-indigo-100 transition-colors shadow-sm">
+                <div className="relative flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={useAiRanking}
+                    onChange={(e) => setUseAiRanking(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <div className="w-9 h-5 bg-indigo-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-indigo-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                </div>
+                <span className="text-sm font-bold text-indigo-700 flex items-center gap-1.5"><Sparkles className="w-4 h-4" /> AI Ranked</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -178,12 +199,12 @@ export default function MentorListPage() {
               <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Search className="w-10 h-10 text-slate-300" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900">No mentors found</h3>
+              <h2 className="text-xl font-bold text-slate-900">No mentors found</h2>
               <p className="text-slate-500 mt-2 max-w-md mx-auto">
                 Try adjusting your search terms or filters to find what you're looking for.
               </p>
               <button 
-                onClick={() => { setSearchTerm(''); setSelectedDomain(''); setIsVerified(false); }}
+                onClick={() => { setSearchTerm(''); setSelectedDomain(''); setIsVerified(false); setUseAiRanking(false); }}
                 className="mt-6 px-6 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-colors"
               >
                 Clear all filters

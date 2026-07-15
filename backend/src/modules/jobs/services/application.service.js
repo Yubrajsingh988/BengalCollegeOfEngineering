@@ -5,8 +5,13 @@ const Resume = require("../../users/models/Resume");
 const User = require("../../auth/models/User");
 const ApiError = require("../../../shared/errors/ApiError");
 const logger = require("../../../shared/logger/logger");
-const { loadCandidateContext, calculateMatchScoreForApplication } = require("../../recommendation/services/recommendation.service");
-const { checkEligibility } = require("../../recommendation/services/eligibility.service");
+// Fix 2: re-pointed from legacy services/recommendation.service.js +
+// services/eligibility.service.js to the new domain pipeline so that
+// application match scores use the SAME live weights as the recommendation
+// list page. Both files export identical function signatures — no call
+// sites below need to change.
+const { loadCandidateContext, calculateMatchScoreForApplication } = require("../../recommendation/domains/job/job.recommender");
+const { checkEligibility } = require("../../recommendation/domains/job/job.eligibility");
 const { canUserAccessJob } = require("./job.service");
 const { notify } = require("../../notification/listeners/notification.listener");
 const { NOTIFICATION_EVENTS } = require("../../notification/constants/notification.constants");

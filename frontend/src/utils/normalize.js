@@ -24,6 +24,7 @@ export const normalizeUser = (data) => {
     email: userObj.email || data.email || '',
     role: userObj.role || data.role || 'student',
     accountStatus: userObj.accountStatus || data.accountStatus || 'active',
+    emailVerified: userObj.emailVerified !== undefined ? userObj.emailVerified : (data.emailVerified !== undefined ? data.emailVerified : false),
     profileCreated: userObj.profileCreated !== undefined ? userObj.profileCreated : (data.profileCreated !== undefined ? data.profileCreated : false),
     
     // Profile specific

@@ -4,7 +4,7 @@ const router=express.Router();
 
 const authMiddleware=require("../../../shared/middlewares/auth.middleware");
 const{allowRoles}=require("../../../shared/middlewares/roleMiddleware");
-const{jobActionLimiter}=require("../../../shared/security/rateLimiters");
+const{jobActionLimiter,aiLimiter}=require("../../../shared/security/rateLimiters");
 
 const{
 validateCreateJob,
@@ -45,6 +45,11 @@ getMyApplicationsController,
 getJobApplicationsController,
 updateApplicationStatusController
 }=require("../controllers/application.controller");
+
+const limitWhenAIRequested=(queryKey)=> (req,res,next)=>{
+if(req.query?.[queryKey]==="true") return aiLimiter(req,res,next);
+return next();
+};
 
 router.get("/",
 authMiddleware,
@@ -169,6 +174,7 @@ getJobApplicationsController
 
 router.get("/:jobId",
 authMiddleware,
+limitWhenAIRequested("explain"),
 getJobByIdController
 );
 

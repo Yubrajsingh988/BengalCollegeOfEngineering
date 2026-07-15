@@ -148,7 +148,7 @@ export default function CommunityChatTab({ conversationId, isMuted }) {
                 
                 <div className={`flex flex-col max-w-[75%] ${isOwn ? "items-end" : "items-start"}`}>
                   {!isOwn && (
-                    <span className="text-[10px] font-extrabold text-slate-500 mb-1 ml-1 tracking-wide">{senderName}</span>
+                    <span className="text-xs font-extrabold text-slate-500 mb-1 ml-1 tracking-wide">{senderName}</span>
                   )}
                   
                   <div className={`relative px-4 py-3 rounded-2xl text-[13px] leading-relaxed break-words shadow-sm transition-all ${
@@ -162,7 +162,7 @@ export default function CommunityChatTab({ conversationId, isMuted }) {
                         {msg.attachments.map((att, i) => (
                           <div key={i} className="rounded-xl overflow-hidden border border-black/10 bg-black/5 relative group">
                             {att.type === 'image' ? (
-                              <img src={att.url} alt="attachment" className="max-w-full max-h-60 object-contain" />
+                              <img loading="lazy" src={att.url} alt="attachment" className="max-w-full max-h-60 object-contain" />
                             ) : att.type === 'video' ? (
                               <video src={att.url} controls className="max-w-full max-h-60" />
                             ) : (
@@ -180,7 +180,7 @@ export default function CommunityChatTab({ conversationId, isMuted }) {
                   </div>
                   
                   <div className="flex items-center gap-1.5 mt-1 px-1">
-                    <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">
                       {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                     {msg.isOptimistic && <Loader2 className="w-2.5 h-2.5 text-indigo-400 animate-spin" />}
@@ -201,7 +201,7 @@ export default function CommunityChatTab({ conversationId, isMuted }) {
             <div className="mb-3 flex items-center gap-3 p-2 bg-slate-50 border border-slate-200 rounded-xl w-max animate-in zoom-in-95 duration-200">
               <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center shrink-0">
                 {file.type.startsWith('image/') ? (
-                  <img src={URL.createObjectURL(file)} alt="preview" className="w-full h-full object-cover" />
+                  <img loading="lazy" src={URL.createObjectURL(file)} alt="preview" className="w-full h-full object-cover" />
                 ) : file.type.startsWith('video/') ? (
                    <PlayCircle className="w-5 h-5 text-slate-500" />
                 ) : (
@@ -210,7 +210,7 @@ export default function CommunityChatTab({ conversationId, isMuted }) {
               </div>
               <div className="flex flex-col max-w-[150px]">
                 <span className="text-xs font-bold text-slate-700 truncate">{file.name}</span>
-                <span className="text-[9px] font-semibold text-slate-400">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                <span className="text-[11px] font-semibold text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
               </div>
               <button onClick={removeFile} className="p-1.5 bg-slate-200 hover:bg-red-100 hover:text-red-600 rounded-full text-slate-500 transition-colors ml-2">
                 <X className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ export default function CommunityChatTab({ conversationId, isMuted }) {
               className={`p-3.5 rounded-xl transition-all shadow-sm shrink-0 border ${
                 file 
                 ? "bg-indigo-50 border-indigo-200 text-indigo-600" 
-                : "bg-white border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50/50"
+                : "bg-white border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50/50"
               }`}
               title="Attach media or file"
             >

@@ -4,6 +4,7 @@ import axiosClient from './axiosClient';
 export const listMentors = (params) => axiosClient.get('/mentorship/mentors', { params });
 export const getVerifiedMentors = (params) => axiosClient.get('/mentorship/mentors/verified', { params });
 export const getTopMentors = (params) => axiosClient.get('/mentorship/mentors/top', { params });
+export const getAIRankedMentors = (params) => axiosClient.get('/mentorship/mentors/ai-rank', { params });
 
 export const becomeMentor = (data) => axiosClient.post('/mentorship/profile', data);
 export const getMyMentorProfile = () => axiosClient.get('/mentorship/profile/me');

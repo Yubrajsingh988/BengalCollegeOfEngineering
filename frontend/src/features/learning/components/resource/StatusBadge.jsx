@@ -5,7 +5,7 @@ export const StatusBadge = ({ status }) => {
     published: { color: "text-green-400 bg-green-400/10 border-green-400/20", icon: CheckCircle2 },
     pending: { color: "text-yellow-400 bg-yellow-400/10 border-yellow-400/20", icon: Clock },
     rejected: { color: "text-red-400 bg-red-400/10 border-red-400/20", icon: XCircle },
-    archived: { color: "text-slate-400 bg-slate-400/10 border-slate-400/20", icon: Archive },
+    archived: { color: "text-slate-500 bg-slate-400/10 border-slate-400/20", icon: Archive },
   };
 
   const config = configs[status?.toLowerCase()] || configs.pending;

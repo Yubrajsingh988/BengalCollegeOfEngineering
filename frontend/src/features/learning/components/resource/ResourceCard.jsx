@@ -4,13 +4,13 @@ import { StatusBadge } from "./StatusBadge";
 import { VisibilityBadge } from "./VisibilityBadge";
 
 export const typeConfig = {
-  document: { icon: FileText, color: "text-blue-400", bg: "bg-blue-400/10" },
-  video: { icon: Play, color: "text-red-400", bg: "bg-red-400/10" },
-  link: { icon: LinkIcon, color: "text-green-400", bg: "bg-green-400/10" },
-  video_link: { icon: Play, color: "text-red-400", bg: "bg-red-400/10" },
-  reference_link: { icon: LinkIcon, color: "text-green-400", bg: "bg-green-400/10" },
-  code_snippet: { icon: Code, color: "text-yellow-400", bg: "bg-yellow-400/10" },
-  presentation: { icon: Presentation, color: "text-purple-400", bg: "bg-purple-400/10" },
+  document: { icon: FileText, color: "text-blue-600", bg: "bg-blue-50" },
+  video: { icon: Play, color: "text-red-600", bg: "bg-red-50" },
+  link: { icon: LinkIcon, color: "text-emerald-600", bg: "bg-emerald-50" },
+  video_link: { icon: Play, color: "text-red-600", bg: "bg-red-50" },
+  reference_link: { icon: LinkIcon, color: "text-emerald-600", bg: "bg-emerald-50" },
+  code_snippet: { icon: Code, color: "text-amber-600", bg: "bg-amber-50" },
+  presentation: { icon: Presentation, color: "text-purple-700", bg: "bg-purple-50" },
 };
 
 export const ResourceCard = ({ resource, showStatus = false, showSubject = false }) => {
@@ -19,7 +19,7 @@ export const ResourceCard = ({ resource, showStatus = false, showSubject = false
   const Icon = config.icon;
 
   return (
-    <div className="bg-[#1a1a2e] border border-white/5 hover:border-indigo-500/30 transition-all duration-300 rounded-xl overflow-hidden group hover:shadow-xl hover:-translate-y-1">
+    <div className="bg-white border border-slate-200 hover:border-indigo-100 transition-all duration-300 rounded-xl overflow-hidden group hover:shadow-xl hover:-translate-y-1">
       <Link to={`/learning/resources/${resource._id}`} className="block p-5">
         <div className="flex justify-between items-start mb-4">
           <div className={`p-3 rounded-xl ${config.bg} ${config.color}`}>
@@ -31,24 +31,24 @@ export const ResourceCard = ({ resource, showStatus = false, showSubject = false
           </div>
         </div>
 
-        <h3 className="text-lg font-semibold text-white mb-2 line-clamp-1 group-hover:text-indigo-400 transition-colors">
+        <h2 className="text-lg font-semibold text-slate-900 mb-2 line-clamp-1 group-hover:text-indigo-700 transition-colors">
           {resource.title}
-        </h3>
+        </h2>
         
-        <p className="text-slate-400 text-sm line-clamp-2 mb-4 h-10">
+        <p className="text-slate-500 text-sm line-clamp-2 mb-4 h-10">
           {resource.description || "No description provided."}
         </p>
 
         {showSubject && resource.subjectId && (
-          <div className="mb-4 text-xs font-medium bg-white/5 text-slate-300 px-2 py-1 rounded w-fit">
+          <div className="mb-4 text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded w-fit">
             {resource.subjectId.name} ({resource.subjectId.code})
           </div>
         )}
 
-        <div className="flex items-center justify-between text-slate-400 text-xs mt-auto pt-4 border-t border-white/5">
+        <div className="flex items-center justify-between text-slate-500 text-xs mt-auto pt-4 border-t border-slate-200">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <Star size={14} className={resource.metrics?.avgRating > 0 ? "text-yellow-400" : ""} />
+              <Star size={14} className={resource.metrics?.avgRating > 0 ? "text-amber-600" : ""} />
               {resource.metrics?.avgRating?.toFixed(1) || "New"}
             </span>
             <span className="flex items-center gap-1">

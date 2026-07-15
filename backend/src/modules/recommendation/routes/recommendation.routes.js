@@ -2,29 +2,48 @@
 const express = require("express");
 const router = express.Router();
 
-const authMiddleware = require("../../../shared/middlewares/auth.middleware");
-const { allowRoles } = require("../../../shared/middlewares/roleMiddleware");
-const { validateRecommendationQuery } = require("../validators/recommendation.validator");
-
 const {
   getRecommendedJobsController,
-  getJobMatchController
+  getJobMatchController,
+  getRecommendedMentorsController,
+  getRecommendedLearningController
 } = require("../controllers/recommendation.controller");
-
-// Sirf student/alumni ko recommendations milengi — same roles jo jobs apply kar sakte hain.
-router.get(
-  "/jobs",
-  authMiddleware,
-  allowRoles("student", "alumni"),
+const authenticate = require("../../../shared/middlewares/auth.middleware");
+const {
   validateRecommendationQuery,
-  getRecommendedJobsController
+  validateMentorRecommendationQuery,
+  validateLearningRecommendationQuery,
+  validateJobMatchParams
+} = require("../validators/recommendation.validator");
+const { allowRoles } = require("../../../shared/middlewares/roleMiddleware");
+
+// All recommendation routes are self-only: a candidate can only ever
+// fetch recommendations/match-scores for themselves (req.user.id), never
+// for another userId. No :userId param exists anywhere in this router
+// on purpose.
+
+// GET /recommendation/jobs?page=&limit=&minScore=&refresh=
+router.get("/jobs", authenticate, allowRoles("student", "alumni"), validateRecommendationQuery, getRecommendedJobsController);
+
+// GET /recommendation/jobs/:jobId
+router.get("/jobs/:jobId", authenticate, allowRoles("student", "alumni"), validateJobMatchParams, getJobMatchController);
+
+// GET /recommendation/mentors?page=&limit=&minScore=
+router.get(
+  "/mentors",
+  authenticate,
+  allowRoles("student", "alumni"),
+  validateMentorRecommendationQuery,
+  getRecommendedMentorsController
 );
 
+// GET /recommendation/learning?page=&limit=&minScore=
 router.get(
-  "/jobs/:jobId",
-  authMiddleware,
+  "/learning",
+  authenticate,
   allowRoles("student", "alumni"),
-  getJobMatchController
+  validateLearningRecommendationQuery,
+  getRecommendedLearningController
 );
 
 module.exports = router;

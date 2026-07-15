@@ -25,7 +25,7 @@ export const PathDetailPage = () => {
         <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-8 rounded-xl">
           <h2 className="text-2xl font-bold mb-2">Path Not Found</h2>
           <p>The learning path you are looking for does not exist.</p>
-          <Link to="/learning/paths" className="inline-block mt-4 text-sky-400 hover:text-sky-300">
+          <Link to="/learning/paths" className="inline-block mt-4 text-sky-700 hover:text-sky-300">
             &larr; Back to Paths
           </Link>
         </div>
@@ -41,33 +41,33 @@ export const PathDetailPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8">
-      <Link to="/learning/paths" className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors">
+      <Link to="/learning/paths" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 mb-6 transition-colors">
         <ArrowLeft size={18} />
         Back to Learning Paths
       </Link>
       
       {/* Path Header */}
-      <div className="bg-gradient-to-br from-sky-900/30 to-[#1a1a2e] border border-sky-500/20 rounded-2xl p-8 mb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-sky-900/30 to-[#1a1a2e] border border-sky-100 rounded-2xl p-8 mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
         
         <div className="relative z-10">
           <div className="flex flex-wrap gap-2 mb-4">
-            <span className="bg-sky-500/20 text-sky-400 text-xs px-2.5 py-1 rounded-full uppercase tracking-wide font-semibold">
+            <span className="bg-sky-50 text-sky-700 text-xs px-2.5 py-1 rounded-full uppercase tracking-wide font-semibold">
               {path.difficulty || "All Levels"}
             </span>
             {path.subjectId && (
-              <span className="bg-white/5 text-slate-300 text-xs px-2.5 py-1 rounded border border-white/10">
+              <span className="bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded border border-slate-200">
                 {path.subjectId.code}
               </span>
             )}
           </div>
           
-          <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-4">{path.title}</h1>
-          <p className="text-lg text-slate-300 mb-8 max-w-2xl">{path.description}</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">{path.title}</h1>
+          <p className="text-lg text-slate-600 mb-8 max-w-2xl">{path.description}</p>
           
-          <div className="flex flex-wrap items-center gap-6 text-sm text-slate-400">
+          <div className="flex flex-wrap items-center gap-6 text-sm text-slate-500">
             <div className="flex items-center gap-2">
-              <Clock size={18} className="text-indigo-400" />
+              <Clock size={18} className="text-indigo-700" />
               <span>{path.estimatedTimeMinutes ? `${path.estimatedTimeMinutes} mins` : "Self-paced"}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -80,18 +80,18 @@ export const PathDetailPage = () => {
 
       {/* Progress Bar (Student View) */}
       {user?.role === 'student' && (
-        <div className="bg-[#1a1a2e] border border-white/5 rounded-xl p-6 mb-8 shadow-lg">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 mb-8 shadow-lg">
           <div className="flex justify-between items-end mb-2">
-            <h3 className="font-semibold text-white">Your Progress</h3>
-            <span className="text-sky-400 font-bold">{progressPercent}%</span>
+            <h2 className="font-semibold text-slate-900">Your Progress</h2>
+            <span className="text-sky-700 font-bold">{progressPercent}%</span>
           </div>
-          <div className="w-full bg-[#0f0f1a] rounded-full h-3 mb-2">
+          <div className="w-full bg-slate-50 rounded-full h-3 mb-2">
             <div 
               className="bg-gradient-to-r from-sky-500 to-indigo-500 h-3 rounded-full transition-all duration-1000 ease-out" 
               style={{ width: `${progressPercent}%` }}
             ></div>
           </div>
-          <p className="text-sm text-slate-400 text-right">
+          <p className="text-sm text-slate-500 text-right">
             {completedNodesCount} of {nodes.length} completed
           </p>
         </div>
@@ -117,38 +117,38 @@ export const PathDetailPage = () => {
               <div key={node._id} className="relative z-10 flex gap-6">
                 <div className="flex-shrink-0 mt-1.5 relative">
                   {isCompleted ? (
-                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border-2 border-[#0f0f1a]">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center border-2 border-[#0f0f1a]">
                       <CheckCircle2 size={24} />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-[#1a1a2e] text-slate-400 flex items-center justify-center border-2 border-white/20">
+                    <div className="w-10 h-10 rounded-full bg-white text-slate-500 flex items-center justify-center border-2 border-white/20">
                       <Circle size={20} />
                     </div>
                   )}
                 </div>
                 
-                <div className={`flex-1 bg-[#1a1a2e] border ${isCompleted ? 'border-emerald-500/30' : 'border-white/5'} hover:border-sky-500/30 transition-all rounded-xl p-5 ${isLocked ? 'opacity-50' : ''}`}>
+                <div className={`flex-1 bg-white border ${isCompleted ? 'border-emerald-500/30' : 'border-slate-200'} hover:border-sky-500/30 transition-all rounded-xl p-5 ${isLocked ? 'opacity-50' : ''}`}>
                   <div className="flex justify-between items-start mb-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Step {index + 1}</span>
                     {isResource && (
-                      <span className="bg-white/5 text-slate-300 text-[10px] px-2 py-0.5 rounded uppercase tracking-wider">
+                      <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded uppercase tracking-wider">
                         {rType.replace("_", " ")}
                       </span>
                     )}
                   </div>
                   
-                  <h3 className={`text-lg font-bold mb-2 ${isCompleted ? 'text-white' : 'text-slate-200'}`}>
+                  <h2 className={`text-lg font-bold mb-2 ${isCompleted ? 'text-slate-900' : 'text-slate-700'}`}>
                     {node.title || resource.title || "Untitled Step"}
-                  </h3>
+                  </h2>
                   
                   {node.description && (
-                    <p className="text-sm text-slate-400 mb-4">{node.description}</p>
+                    <p className="text-sm text-slate-500 mb-4">{node.description}</p>
                   )}
                   
                   {isResource && (
                     <Link 
                       to={`/learning/resources/${resource._id}`}
-                      className={`inline-flex items-center gap-2 text-sm font-medium ${isLocked ? 'pointer-events-none text-slate-500' : 'text-sky-400 hover:text-sky-300'}`}
+                      className={`inline-flex items-center gap-2 text-sm font-medium ${isLocked ? 'pointer-events-none text-slate-500' : 'text-sky-700 hover:text-sky-300'}`}
                     >
                       <Play size={16} />
                       {isCompleted ? "Review Resource" : "Start Resource"}

@@ -25,7 +25,7 @@ export default function Modal({ open, onClose, title, children, footer, maxWidth
         {/* Header */}
         {title && (
           <div className="flex items-center justify-between px-6 py-4 border-b border-white/8">
-            <h3 className="font-display text-lg font-bold text-slate-100">{title}</h3>
+            <h2 className="font-display text-lg font-bold text-slate-100">{title}</h2>
             <button
               onClick={onClose}
               className="btn-ghost p-1.5 -mr-1"

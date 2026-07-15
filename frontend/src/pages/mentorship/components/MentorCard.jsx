@@ -21,19 +21,19 @@ export default function MentorCard({ mentor }) {
         <div className="flex-1 min-w-0">
           <div className="flex justify-between items-start gap-4">
             <div>
-              <h3 className="text-xl font-bold text-slate-900 truncate">
+              <h2 className="text-xl font-bold text-slate-900 truncate">
                 {fullName}
-              </h3>
+              </h2>
               <div className="flex items-center gap-2 mt-1 text-slate-600 text-sm">
                 <Briefcase className="w-4 h-4" />
                 <span className="truncate">{currentRole} {currentCompany ? `at ${currentCompany}` : ''}</span>
               </div>
               <div className="flex gap-2 mt-3">
-                <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em] bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-[0.14em] bg-indigo-50 text-indigo-700 border border-indigo-200">
                   Mentor
                 </span>
                 {verificationStatus === 'verified' && (
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em] bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-[0.14em] bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Verified
                   </span>
                 )}
@@ -45,7 +45,7 @@ export default function MentorCard({ mentor }) {
                 <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
                 <span>{rating > 0 ? rating.toFixed(1) : 'New'}</span>
               </div>
-              <span className="text-xs text-slate-400 mt-1 font-medium">{reviewCount} reviews</span>
+              <span className="text-xs text-slate-500 mt-1 font-medium">{reviewCount} reviews</span>
             </div>
           </div>
 

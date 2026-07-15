@@ -28,7 +28,7 @@ class ErrorBoundary extends React.Component {
             <AlertTriangle className="w-8 h-8 text-red-400" />
           </div>
           <h2 className="text-2xl font-bold text-white mb-2">Something went wrong</h2>
-          <p className="text-slate-400 max-w-md mb-8">
+          <p className="text-slate-500 max-w-md mb-8">
             An unexpected error occurred in this section of the app. 
             We've logged the issue, but you can try reloading the page.
           </p>

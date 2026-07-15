@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -40,10 +38,11 @@
   body {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
     background:
-      radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 28%),
-      radial-gradient(circle at top right, rgba(37, 99, 235, 0.06), transparent 24%),
-      linear-gradient(180deg, #f7fafc 0%, #eef4fb 100%);
+      radial-gradient(circle at top left, rgba(79, 70, 229, 0.08), transparent 28%),
+      radial-gradient(circle at top right, rgba(56, 189, 248, 0.06), transparent 24%),
+      linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -141,12 +140,12 @@
   }
 
   .nav-link {
-    @apply flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 hover:text-slate-900
-           hover:bg-slate-100/90 transition-all duration-200 text-sm font-semibold;
+    @apply flex items-center gap-3 px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900
+           hover:bg-slate-100/60 transition-all duration-200 text-[13px] font-semibold;
   }
 
   .nav-link.active {
-    @apply text-teal-800 bg-teal-50 border border-teal-100 shadow-sm;
+    @apply text-primary-700 bg-primary-50 border border-primary-100 shadow-sm;
   }
 
   .tab-btn {
@@ -162,7 +161,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%);
+    background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;

@@ -1,28 +1,7 @@
 // backend/src/modules/notification/constants/notification.constants.js
-//
-// UPDATED (Phase 2 — Events career lifecycle): Added the three
-// NOTIFICATION_EVENTS keys the Events services already call but that
-// were missing here — EVENT_ATTENDANCE_MARKED (eventAttendance.service.js),
-// EVENT_CERTIFICATE_ISSUED (eventCertificate.service.js), and
-// EVENT_FEEDBACK_RECEIVED (eventFeedback.service.js). Without these keys,
-// each of those notify() calls was silently no-op'd by notify()'s
-// NOTIFICATION_EVENT_VALUES.includes(event) guard — same failure mode
-// the six RESOURCE_* keys and SUBJECT_DISCUSSION_ANSWERED had before
-// they were first added here. Confirmed via grep against
-// modules/events/services/*.js — these three were the only remaining
-// gaps between what Events fires and what this file recognizes.
-//
-// UPDATED (Phase 1 follow-up — Reminder cron): Added EVENT_REMINDER,
-// fired by the new sendEventReminders() in event.service.js (called
-// from core/scheduleEventLifecycleCron.js's per-minute tick). This was
-// the last gap flagged in the phased upgrade plan — "no reminder cron
-// (24h/2h/before-event notifications)". One event key covers both the
-// 24h and 2h reminder, distinguished at send time via the
-// {{hoursRemaining}} template variable — a second key wasn't needed
-// since the category/type/priority/actionType are identical for both.
-
 const NOTIFICATION_EVENTS = Object.freeze({
   USER_REGISTERED: "auth.user.registered",
+  EMAIL_VERIFIED: "auth.email.verified",
   PASSWORD_CHANGED: "auth.password.changed",
   PROFILE_COMPLETED: "profile.completed",
   RESUME_UPLOADED: "resume.uploaded",
@@ -202,6 +181,14 @@ const EVENT_METADATA = Object.freeze({
     actionType: ACTION_TYPE.OPEN_NOTIFICATION,
     titleTemplate: "Password changed",
     bodyTemplate: "Your account password was changed. If this wasn't you, contact support immediately."
+  },
+  [NOTIFICATION_EVENTS.EMAIL_VERIFIED]: {
+    category: NOTIFICATION_CATEGORY.AUTH,
+    type: NOTIFICATION_TYPE.SUCCESS,
+    priority: NOTIFICATION_PRIORITY.NORMAL,
+    actionType: ACTION_TYPE.OPEN_PROFILE,
+    titleTemplate: "Email verified",
+    bodyTemplate: "Your email address has been successfully verified."
   },
   [NOTIFICATION_EVENTS.PROFILE_COMPLETED]: {
     category: NOTIFICATION_CATEGORY.PROFILE,

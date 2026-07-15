@@ -162,9 +162,9 @@ export default function PostComposer({ communityId, role }) {
           {attachments.map(att => (
             <div key={att.id} className="relative flex items-center justify-center w-20 h-20 bg-slate-100 rounded-lg border border-slate-200 overflow-hidden">
               {att.isUploading ? (
-                <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+                <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
               ) : att.type === 'image' ? (
-                <img src={att.url || URL.createObjectURL(att.file)} alt="attachment" className="w-full h-full object-cover" />
+                <img loading="lazy" src={att.url || URL.createObjectURL(att.file)} alt="attachment" className="w-full h-full object-cover" />
               ) : att.type === 'video' ? (
                 <Video className="w-6 h-6 text-slate-500" />
               ) : (
@@ -187,7 +187,7 @@ export default function PostComposer({ communityId, role }) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-bold"
+            className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-bold"
           >
             <Paperclip className="w-4 h-4" /> Add File
           </button>

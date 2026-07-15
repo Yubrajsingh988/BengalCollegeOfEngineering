@@ -226,7 +226,7 @@ export default function EventDetails() {
         <main className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
           <div className="relative">
             {event.bannerUrl ? (
-              <img src={event.bannerUrl} alt={event.title} className="w-full h-64 md:h-80 object-cover" />
+              <img loading="lazy" src={event.bannerUrl} alt={event.title} className="w-full h-64 md:h-80 object-cover" />
             ) : (
               <div className="w-full h-56 md:h-72 bg-slate-100 flex items-center justify-center border-b border-slate-200">
                 <Calendar className="w-16 h-16 text-slate-300" />
@@ -294,7 +294,7 @@ export default function EventDetails() {
                       <div className="absolute w-3 h-3 bg-teal-500 rounded-full -left-[7px] top-1.5 ring-4 ring-white" />
                       <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
                         <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
-                          <h3 className="font-bold text-slate-800">{item.title}</h3>
+                          <h2 className="font-bold text-slate-800">{item.title}</h2>
                           <span className="text-sm font-medium text-teal-700 bg-teal-50 px-2 py-1 rounded-md">{item.time}</span>
                         </div>
                         {item.speaker && <p className="text-sm font-medium text-indigo-600 mb-2">{item.speaker}</p>}
@@ -308,7 +308,7 @@ export default function EventDetails() {
 
             {event.tags?.length > 0 && (
               <div className="flex items-center gap-2 flex-wrap pt-6 border-t border-slate-100">
-                <Tag className="w-4 h-4 text-slate-400" />
+                <Tag className="w-4 h-4 text-slate-500" />
                 {event.tags.map((tag) => (
                   <span key={tag} className="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full">{tag}</span>
                 ))}

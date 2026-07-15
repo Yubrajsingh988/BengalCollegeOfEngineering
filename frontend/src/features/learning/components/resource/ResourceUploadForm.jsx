@@ -132,30 +132,30 @@ export const ResourceUploadForm = ({ onSuccess }) => {
   };
 
   return (
-    <div className="bg-[#1a1a2e] border border-white/10 rounded-xl p-6 shadow-xl">
-      <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-        <UploadCloud className="text-indigo-400" />
+    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
+      <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+        <UploadCloud className="text-indigo-700" />
         Upload Resource
       </h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="col-span-1 md:col-span-2">
-            <label className="block text-sm font-medium text-slate-300 mb-1">Title *</label>
+            <label className="block text-sm font-medium text-slate-600 mb-1">Title *</label>
             <input
               type="text"
               {...register("title")}
-              className="w-full bg-[#0f0f1a] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="e.g. React Fundamentals Part 1"
             />
             {errors.title && <p className="text-red-400 text-sm mt-1">{errors.title.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Subject *</label>
+            <label className="block text-sm font-medium text-slate-600 mb-1">Subject *</label>
             <select
               {...register("subjectId")}
-              className="w-full bg-[#0f0f1a] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="">Select a subject...</option>
               {subjects.map(sub => (
@@ -166,10 +166,10 @@ export const ResourceUploadForm = ({ onSuccess }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Resource Type *</label>
+            <label className="block text-sm font-medium text-slate-600 mb-1">Resource Type *</label>
             <select
               {...register("type")}
-              className="w-full bg-[#0f0f1a] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {RESOURCE_TYPES.map(type => (
                 <option key={type} value={type}>{type.replace("_", " ").toUpperCase()}</option>
@@ -179,29 +179,29 @@ export const ResourceUploadForm = ({ onSuccess }) => {
           </div>
         </div>
 
-        <div className="p-4 bg-[#0f0f1a] rounded-lg border border-indigo-500/30">
+        <div className="p-4 bg-slate-50 rounded-lg border border-indigo-100">
           {isLinkType ? (
             <div>
-              <label className="block text-sm font-medium text-indigo-300 mb-1 flex items-center gap-1">
+              <label className="block text-sm font-medium text-indigo-600 mb-1 flex items-center gap-1">
                 <LinkIcon size={16} /> External URL *
               </label>
               <input
                 type="url"
                 {...register("externalUrl")}
-                className="w-full bg-[#1a1a2e] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="https://youtube.com/..."
               />
               {errors.externalUrl && <p className="text-red-400 text-sm mt-1">{errors.externalUrl.message}</p>}
             </div>
           ) : (
             <div>
-              <label className="block text-sm font-medium text-indigo-300 mb-1 flex items-center gap-1">
+              <label className="block text-sm font-medium text-indigo-600 mb-1 flex items-center gap-1">
                 <File size={16} /> Upload File *
               </label>
               <input
                 type="file"
                 onChange={handleFileChange}
-                className="w-full text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer"
+                className="w-full text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-slate-900 hover:file:bg-indigo-700 cursor-pointer"
               />
               {errors.file && <p className="text-red-400 text-sm mt-1">{errors.file.message}</p>}
             </div>
@@ -209,21 +209,21 @@ export const ResourceUploadForm = ({ onSuccess }) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">Description</label>
+          <label className="block text-sm font-medium text-slate-600 mb-1">Description</label>
           <textarea
             {...register("description")}
             rows={3}
-            className="w-full bg-[#0f0f1a] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             placeholder="What is this resource about?"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Visibility</label>
+            <label className="block text-sm font-medium text-slate-600 mb-1">Visibility</label>
             <select
               {...register("visibility")}
-              className="w-full bg-[#0f0f1a] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {VISIBILITY_VALUES.map(v => (
                 <option key={v} value={v}>{v.toUpperCase()}</option>
@@ -233,11 +233,11 @@ export const ResourceUploadForm = ({ onSuccess }) => {
 
           {selectedVisibility === "section" && (
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Section Code</label>
+              <label className="block text-sm font-medium text-slate-600 mb-1">Section Code</label>
               <input
                 type="text"
                 {...register("section")}
-                className="w-full bg-[#0f0f1a] border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="e.g. A"
               />
             </div>
@@ -248,7 +248,7 @@ export const ResourceUploadForm = ({ onSuccess }) => {
           <button
             type="submit"
             disabled={isPending || isLoadingSubjects}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-6 rounded-lg transition-all duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-indigo-600 hover:bg-indigo-500 text-slate-900 font-medium py-2 px-6 rounded-lg transition-all duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isPending ? (
               <>

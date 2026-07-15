@@ -5,6 +5,17 @@
 // existed for a while, but nothing in this file called it, so
 // GET /api/v1/search/stats had no route to hit and 404'd. See
 // search.routes.js in this same patch for the matching route line.
+//
+// UPDATED (Analytics wiring): searchAllController now also calls
+// analytics.track(). Search queries don't go through notify() (no
+// notification makes sense for "someone searched something"), so this
+// is the 3rd silent-engagement hook point — same reasoning as
+// resourceEngagement.service.js's trackDownload() and
+// feedView.service.js's recordView(). Only searchAllController is
+// hooked, not every narrower search*Controller below it (bySkill,
+// byBranch, etc.) — those are mostly internal/filter-driven UI calls,
+// not a student's actual "search intent", which is what's useful to
+// track for admin trends / future search-intent AI context.
 
 const {
   searchUsers,
@@ -31,6 +42,7 @@ const { buildSearchProfile } = require("../../../engines/search-profile/buildSea
 const sendResponse = require("../../../shared/response/sendResponse");
 const ApiError = require("../../../shared/errors/ApiError");
 const logger = require("../../../shared/logger/logger");
+const analytics = require("../../analytics/services/analytics.service"); // NEW
 
 const searchUsersController = async (req, res, next) => {
   try {
@@ -51,6 +63,23 @@ const searchAllController = async (req, res, next) => {
   try {
     const filters = validateSearchAllQuery(req.query);
     const result = await searchAll(filters, req.user.id, req.user.role);
+
+    // NEW — fire-and-forget, not awaited: analytics.track() never
+    // throws (it catches its own errors internally), so this can't
+    // delay or break the response below it.
+    analytics.track({
+      event: "search.query.executed",
+      actorId: req.user.id,
+      role: req.user.role,
+      metadata: {
+        query: filters.q || null,
+        resultsCount:
+          (result.users?.length || 0) +
+          (result.learning?.length || 0) +
+          (result.events?.length || 0)
+      }
+    });
+
     return sendResponse(res, {
       message: "Search results fetched successfully",
       data: {

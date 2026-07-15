@@ -1,8 +1,17 @@
 // backend/src/modules/mentorship/controllers/mentorProfile.controller.js
+//
+// UPDATED (AI Phase 4): getAIRankedMentorsController add kiya —
+// mentor_match agent ko getSuggestion() se call karta hai, domain aur
+// limit query se contextParams me jaate hain (mentorContextProvider.js
+// listMentors({domain, limit}, userId) use karta hai). AI down ho to
+// bhi getSuggestion() apne andar hi fallback deta hai (mentorFallback.js
+// se), isliye ye route kabhi crash nahi hoga.
+
 const mentorProfileService = require("../services/mentorProfile.service");
 const sendResponse = require("../../../shared/response/sendResponse");
 const asyncHandler = require("../../../shared/utils/asyncHandler");
 const logger = require("../../../shared/logger/logger");
+const { getSuggestion } = require("../../ai/orchestrator/aiOrchestrator");
 
 const becomeMentorController = asyncHandler(async (req, res) => {
   const result = await mentorProfileService.becomeMentor(req.user.id, req.user.role, req.body);
@@ -86,6 +95,20 @@ const getTopMentorsController = asyncHandler(async (req, res) => {
   });
 });
 
+// NEW (AI Phase 4) — GET /mentorship/mentors/ai-rank?domain=X&limit=Y
+// requiredContextKeys: ["mentors"] (see agentConfig.js).
+const getAIRankedMentorsController = asyncHandler(async (req, res) => {
+  const result = await getSuggestion("mentor_match", req.user.id, {}, {
+    domain: req.query.domain,
+    limit: req.query.limit
+  });
+  return sendResponse(res, {
+    success: true,
+    message: "AI mentor ranking fetched",
+    data: result
+  });
+});
+
 module.exports = {
   becomeMentorController,
   getMyMentorProfileController,
@@ -98,4 +121,5 @@ module.exports = {
   listMentorsController,
   getVerifiedMentorsController,
   getTopMentorsController,
+  getAIRankedMentorsController, // NEW (AI Phase 4)
 };

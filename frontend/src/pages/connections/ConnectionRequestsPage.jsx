@@ -34,7 +34,7 @@ function SegmentedControl({ tabs, activeTab, onChange }) {
             <tab.icon className="w-4 h-4" />
             {tab.label}
             {tab.badge > 0 && (
-              <span className={`inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-bold ${isActive ? 'bg-[#635BFF] text-white shadow-sm' : 'bg-slate-200 text-slate-500'}`}>
+              <span className={`inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full text-xs font-bold ${isActive ? 'bg-[#635BFF] text-white shadow-sm' : 'bg-slate-200 text-slate-500'}`}>
                 {tab.badge > 99 ? '99+' : tab.badge}
               </span>
             )}
@@ -108,7 +108,7 @@ function RequestCard({ req, tab, onAccept, onReject, onCancel, onMessage, isMess
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {person?.role && (
-              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${ROLE_COLORS[person.role] || 'bg-slate-100 text-slate-600'}`}>
+              <span className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${ROLE_COLORS[person.role] || 'bg-slate-100 text-slate-600'}`}>
                 {ROLE_LABELS[person.role] || person.role}
               </span>
             )}
@@ -186,9 +186,9 @@ function EmptyRequests({ tab }) {
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl p-16 text-center border border-slate-100 shadow-sm">
       <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-        {tab === 'received' ? <Inbox className="w-10 h-10 text-slate-400" /> : <Send className="w-10 h-10 text-slate-400" />}
+        {tab === 'received' ? <Inbox className="w-10 h-10 text-slate-500" /> : <Send className="w-10 h-10 text-slate-500" />}
       </div>
-      <h3 className="text-2xl font-bold text-slate-900 mb-3">No {tab} requests</h3>
+      <h2 className="text-2xl font-bold text-slate-900 mb-3">No {tab} requests</h2>
       <p className="text-slate-500 max-w-md mx-auto mb-8">
         {tab === 'received'
           ? "You're all caught up! When someone sends you a connection request, it will appear here for your review."
@@ -325,7 +325,7 @@ export default function ConnectionRequestsPage() {
                 <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white">
                   <Activity className="w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-slate-900">Network Insights</h3>
+                <h2 className="font-bold text-slate-900">Network Insights</h2>
               </div>
               
               <div className="space-y-6">

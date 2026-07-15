@@ -5,6 +5,7 @@ const adminApi = {
   getDashboardOverview: () => axiosClient.get('/admin/dashboard/overview').then(res => res.data?.data || res.data),
   getDashboardUsers: () => axiosClient.get('/admin/dashboard/users').then(res => res.data?.data || res.data),
   getDashboardPendingCounts: () => axiosClient.get('/admin/dashboard/pending-counts').then(res => res.data?.data || res.data),
+  getAIUsage: (params) => axiosClient.get('/admin/dashboard/ai-usage', { params }).then(res => res.data?.data || res.data),
   
   // 2. User Management
   getUsers: (params) => axiosClient.get('/admin/users', { params }).then(res => res.data?.data || res.data),

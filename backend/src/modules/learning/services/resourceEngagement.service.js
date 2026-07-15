@@ -1,4 +1,10 @@
 // backend/src/modules/learning/services/resourceEngagement.service.js
+//
+// UPDATED (Analytics wiring): trackDownload() now also calls
+// analytics.track(). This is a SILENT engagement signal — downloads
+// don't go through notify() (a notification per download would be
+// spam), so this is one of the 3 hook points that needs its own
+// explicit analytics.track() call instead of riding notify()'s hook.
 const mongoose = require("mongoose");
 const LearningResource = require("../models/LearningResource");
 const ResourceBookmark = require("../models/ResourceBookmark");
@@ -11,6 +17,7 @@ const { NOTIFICATION_EVENTS } = require("../../notification/constants/notificati
 const { RESOURCE_STATUS } = require("../constants/resource.constants");
 const logger = require("../../../shared/logger/logger");
 const { assertCanAccessResource } = require("./resource.service");
+const analytics = require("../../analytics/services/analytics.service"); // NEW
 
 const getUsernameSafe = async (userId) => {
   const user = await User.findById(userId).select("username").lean().catch(() => null);
@@ -103,6 +110,10 @@ const rateResource = async (userId, userRole, resourceId, rating, review = "") =
     data: { raterName, rating, resourceTitle: resource.title },
     meta: { resourceId }
   });
+  // NOTE: no explicit analytics.track() here — RESOURCE_RATED already
+  // goes through notify(), which hooks analytics.track() internally
+  // (see notification.listener.js). Only actions that DON'T go through
+  // notify() need their own explicit call, same as trackDownload below.
 
   return { success: true, message: "Rating submitted", data: { rating, review } };
 };
@@ -228,9 +239,25 @@ const toggleCommentLike = async (userId, commentId) => {
   return { success: true, message: "Comment liked", data: { liked: true } };
 };
 
+// UPDATED (Analytics wiring): fires analytics.track() after the download
+// count increments. Fire-and-forget — analytics.track() swallows its own
+// errors internally, so this line can never turn a successful download
+// into a failed trackDownload() call, and is deliberately NOT awaited
+// into the response path beyond its own promise (analytics.track is
+// already async/non-throwing, so a plain call — not awaited before
+// return — keeps this endpoint's latency unaffected).
 const trackDownload = async (userId, userRole, resourceId) => {
   await loadEngageableResource(resourceId, userId, userRole);
   await LearningResource.updateOne({ _id: resourceId }, { $inc: { downloadCount: 1 } });
+
+  analytics.track({
+    event: "learning.resource.downloaded",
+    actorId: userId,
+    targetId: resourceId,
+    targetType: "resource",
+    role: userRole
+  });
+
   return { success: true, message: "Download recorded", data: null };
 };
 

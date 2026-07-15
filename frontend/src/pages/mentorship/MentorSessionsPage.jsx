@@ -75,7 +75,7 @@ export default function MentorSessionsPage() {
         {sessions.length === 0 ? (
           <div className="bg-white/90 backdrop-blur-xl rounded-[2rem] p-16 text-center border border-white/70 shadow-[0_16px_60px_rgba(15,23,42,0.06)]">
             <Video className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-slate-900">No sessions found</h3>
+            <h2 className="text-xl font-bold text-slate-900">No sessions found</h2>
             <p className="text-slate-500 mt-2">You don't have any sessions scheduled yet.</p>
           </div>
         ) : (
@@ -92,13 +92,13 @@ export default function MentorSessionsPage() {
                 <div key={session._id} className="bg-white/90 backdrop-blur-xl rounded-[1.75rem] p-6 border border-white/70 shadow-[0_16px_60px_rgba(15,23,42,0.06)] flex flex-col md:flex-row gap-6">
                   <div className="shrink-0 flex flex-col items-center gap-2">
                     <Avatar src={avatar} alt={fullName} size="lg" />
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isMentor ? 'Mentee' : 'Mentor'}</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{isMentor ? 'Mentee' : 'Mentor'}</span>
                   </div>
                   
                   <div className="flex-1 space-y-4">
                     <div className="flex justify-between items-start gap-4">
                       <div>
-                        <h3 className="text-lg font-bold text-slate-900">{fullName}</h3>
+                        <h2 className="text-lg font-bold text-slate-900">{fullName}</h2>
                         <div className="flex items-center gap-4 mt-2 text-sm font-bold text-slate-600">
                           <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {new Date(session.scheduledAt).toLocaleDateString()}</span>
                           <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {new Date(session.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>

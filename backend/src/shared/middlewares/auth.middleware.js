@@ -16,9 +16,12 @@ role
 username
 email
 identityId
+emailVerified
 tokenVersion
 accountStatus
+suspensionType
 isDeleted
+lockUntil
 `;
 
 const resolveUserFromRequest = async (req) => {
@@ -36,7 +39,9 @@ const resolveUserFromRequest = async (req) => {
 
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"]
+    });
   } catch (error) {
     logger.warn("Invalid authentication token", { module: "Auth" });
     return { ok: false, reason: "INVALID_TOKEN", statusCode: 401 };
@@ -65,7 +70,20 @@ const resolveUserFromRequest = async (req) => {
   }
 
   if (user.accountStatus === "suspended") {
-    return { ok: false, reason: "ACCOUNT_SUSPENDED", statusCode: 403 };
+    // UPGRADE: reuse User.js's own isBanned()/isTemporarilySuspended()
+    // helpers instead of re-deriving the distinction here, so this file
+    // never drifts from the schema-level definition in User.js.
+    return {
+      ok: false,
+      reason: user.isBanned() ? "ACCOUNT_BANNED" : "ACCOUNT_SUSPENDED",
+      statusCode: 403
+    };
+  }
+
+  // UPGRADE: a token issued before a lockout (failed-login lock, see
+  // User.js markLoginFailure()) must not still work mid-lockout.
+  if (user.isLocked()) {
+    return { ok: false, reason: "ACCOUNT_LOCKED", statusCode: 403 };
   }
 
   if (decoded.tokenVersion !== user.tokenVersion) {
@@ -84,7 +102,9 @@ const REASON_MESSAGES = {
   ACCOUNT_DELETED: "Account no longer available",
   ACCOUNT_PENDING: "Account approval pending",
   ACCOUNT_REJECTED: "Account rejected",
-  ACCOUNT_SUSPENDED: "Account suspended",
+  ACCOUNT_SUSPENDED: "Account temporarily suspended",
+  ACCOUNT_BANNED: "Account has been banned",
+  ACCOUNT_LOCKED: "Account temporarily locked due to failed login attempts",
   SESSION_EXPIRED: "Session expired. Please login again."
 };
 
@@ -94,6 +114,7 @@ const toReqUser = (user) => Object.freeze({
   username: user.username,
   email: user.email,
   identityId: user.identityId,
+  emailVerified: user.emailVerified,
   tokenVersion: user.tokenVersion
 });
 

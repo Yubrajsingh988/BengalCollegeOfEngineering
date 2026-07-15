@@ -6,6 +6,7 @@ import { Activity, Sparkles, Users, Pin, Megaphone, Bookmark, ShieldAlert, Check
 import { useAuth } from "../../../hooks/useAuth";
 import { feedApi } from "../../../api/feedApi";
 import toast from "react-hot-toast";
+import StudentDashboardWidget from "../../../components/analytics/StudentDashboardWidget";
 
 const FILTERS = [
   { key: "all", label: "All", icon: Activity },
@@ -37,25 +38,14 @@ export default function FeedPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(99,91,255,0.08),_transparent_32%),linear-gradient(180deg,_#f8fafc_0%,_#ffffff_100%)]">
-      <div className="max-w-4xl mx-auto py-8 px-4 sm:px-0">
-        <div className="mb-6 rounded-[28px] border border-slate-200 bg-white/90 backdrop-blur-xl shadow-[0_12px_40px_rgba(15,23,42,0.06)] p-6 sm:p-7">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#635BFF] mb-2">Social feed</p>
-              <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Your Feed</h1>
-              <p className="text-slate-500 text-sm font-medium max-w-2xl">
-                Career posts, community updates, recommendations, and announcements in one place.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600">
-              <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200">Create post</div>
-              <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200">Like & react</div>
-              <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200">Bookmark</div>
-              <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200">Report</div>
-            </div>
+    <div className="min-h-screen bg-transparent">
+      <div className="max-w-[1000px] mx-auto py-4 px-2 sm:px-4 flex justify-center gap-8 items-start">
+        {/* Main Feed Column */}
+        <div className="flex-1 max-w-[600px] w-full min-w-0">
+          <div className="mb-4">
+            <h1 className="text-xl font-bold text-slate-900">Good Evening</h1>
+            <p className="text-sm text-slate-500 mt-0.5">What's happening today?</p>
           </div>
-        </div>
 
         <div className="flex flex-wrap gap-2 mb-5">
           {FILTERS.map((filter) => {
@@ -106,7 +96,7 @@ export default function FeedPage() {
                     <div>
                       <p className="text-sm font-bold text-slate-900 capitalize">{report.targetType} reported for {report.reason}</p>
                       <p className="text-xs text-slate-500 mt-1">By {report.reporterId?.username || "Unknown"}</p>
-                      <p className="text-xs text-slate-400 mt-1">{report.note || "No note provided"}</p>
+                      <p className="text-xs text-slate-500 mt-1">{report.note || "No note provided"}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -128,6 +118,44 @@ export default function FeedPage() {
             )}
           </div>
         )}
+        </div>
+
+        {/* Right Sidebar (Suggestions) */}
+        <div className="hidden lg:block w-[300px] flex-shrink-0 sticky top-6 space-y-6">
+          <StudentDashboardWidget />
+          
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+            <h2 className="text-sm font-bold text-slate-900 mb-3">Suggested Mentors</h2>
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-slate-100 flex-shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-900 truncate">Mentor Name</p>
+                    <p className="text-[11px] text-slate-500 truncate">Senior Software Engineer</p>
+                  </div>
+                  <button className="text-[11px] font-bold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-full hover:bg-teal-100 transition-colors">Connect</button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+            <h2 className="text-sm font-bold text-slate-900 mb-3">Trending Communities</h2>
+            <div className="space-y-3">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 flex-shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-900 truncate">Web Developers Hub</p>
+                    <p className="text-[11px] text-slate-500 truncate">1.2k members</p>
+                  </div>
+                  <button className="text-[11px] font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full hover:bg-slate-200 transition-colors">Join</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

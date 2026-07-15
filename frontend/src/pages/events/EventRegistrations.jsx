@@ -137,7 +137,7 @@ export default function EventRegistrations() {
         ) : registrations.length === 0 ? (
           <div className="text-center py-16">
             <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-slate-700">No registrations found</h3>
+            <h2 className="text-xl font-bold text-slate-700">No registrations found</h2>
             <p className="text-slate-500 mt-2">Try adjusting your filters.</p>
           </div>
         ) : (
@@ -165,7 +165,7 @@ export default function EventRegistrations() {
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           {person.avatarUrl ? (
-                            <img src={person.avatarUrl} alt={displayName} className="w-10 h-10 rounded-full object-cover" />
+                            <img loading="lazy" src={person.avatarUrl} alt={displayName} className="w-10 h-10 rounded-full object-cover" />
                           ) : (
                             <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
                               {displayName.charAt(0).toUpperCase()}
@@ -193,7 +193,7 @@ export default function EventRegistrations() {
                             <CheckCircle2 className="w-3.5 h-3.5" /> Present
                           </span>
                         ) : (
-                          <span className="text-sm text-slate-400">Not checked in</span>
+                          <span className="text-sm text-slate-500">Not checked in</span>
                         )}
                       </td>
                       <td className="p-4 text-slate-600">

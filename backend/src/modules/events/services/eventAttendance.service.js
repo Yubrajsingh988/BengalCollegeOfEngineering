@@ -38,7 +38,7 @@ const generateCheckInToken = async (eventId, userId) => {
   const token = jwt.sign(
     { eventId: String(eventId), userId: String(userId), purpose: CHECKIN_TOKEN_PURPOSE },
     process.env.JWT_SECRET,
-    { expiresIn: CHECKIN_TOKEN_TTL }
+    { expiresIn: CHECKIN_TOKEN_TTL, algorithm: "HS256" }
   );
 
   return { success: true, message: "Check-in code generated", data: { token, expiresIn: CHECKIN_TOKEN_TTL } };
@@ -87,7 +87,9 @@ const recordAttendance = async (eventId, userId, checkedInBy) => {
 const checkInByToken = async (token, checkedInBy) => {
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"]
+    });
   } catch (err) {
     throw ApiError.badRequest("Check-in code is invalid or has expired");
   }

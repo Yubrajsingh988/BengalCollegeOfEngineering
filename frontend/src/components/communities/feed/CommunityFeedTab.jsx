@@ -42,7 +42,7 @@ export default function CommunityFeedTab({ communityId, isMember, isMuted, role,
     return (
       <div className="bg-white border border-slate-100 rounded-2xl p-12 text-center shadow-sm max-w-lg mx-auto flex flex-col items-center">
         <ShieldAlert className="w-12 h-12 text-amber-500 mb-4" />
-        <h3 className="text-lg font-bold text-slate-800">This Community is Private</h3>
+        <h2 className="text-lg font-bold text-slate-800">This Community is Private</h2>
         <p className="text-slate-500 text-xs mt-1">Join the community to unlock members access and view posts.</p>
       </div>
     );
@@ -61,7 +61,7 @@ export default function CommunityFeedTab({ communityId, isMember, isMuted, role,
         {/* Pinned Posts */}
         {pinnedPosts.length > 0 && (
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
               <Pin className="w-4 h-4 text-indigo-500" /> Pinned Announcements
             </h4>
             {pinnedPosts.map((post) => (
@@ -72,13 +72,13 @@ export default function CommunityFeedTab({ communityId, isMember, isMuted, role,
 
         {/* Feed Posts */}
         <div className="space-y-4">
-          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Normal Feed</h4>
+          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Normal Feed</h4>
           {isPending ? (
             [...Array(3)].map((_, i) => (
               <div key={i} className="bg-white border border-slate-100 rounded-2xl p-6 h-36 skeleton animate-pulse" />
             ))
           ) : normalPosts.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 border border-slate-100 text-center shadow-sm text-slate-400">
+            <div className="bg-white rounded-2xl p-12 border border-slate-100 text-center shadow-sm text-slate-500">
               <FileText className="w-10 h-10 mx-auto mb-3 opacity-60" />
               <p className="text-sm font-semibold">No normal posts yet.</p>
             </div>
@@ -102,7 +102,7 @@ export default function CommunityFeedTab({ communityId, isMember, isMuted, role,
       </div>
 
       <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Community Info</h4>
+        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Community Info</h4>
         {community?.description && (
           <p className="text-slate-600 text-xs leading-relaxed font-semibold">
             {community.description}

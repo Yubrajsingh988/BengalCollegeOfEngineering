@@ -46,11 +46,11 @@ const AttachmentUploader = ({ attachments, setAttachments }) => {
         {attachments.map((a, i) => (
           <div key={a.publicId || i} className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-50 w-24 h-24 flex items-center justify-center">
             {a.type === "image" ? (
-              <img src={a.url} alt="Attachment" className="w-full h-full object-cover" />
+              <img loading="lazy" src={a.url} alt="Attachment" className="w-full h-full object-cover" />
             ) : a.type === "video" ? (
-              <Film className="w-8 h-8 text-slate-400" />
+              <Film className="w-8 h-8 text-slate-500" />
             ) : (
-              <FileText className="w-8 h-8 text-slate-400" />
+              <FileText className="w-8 h-8 text-slate-500" />
             )}
             
             <button
@@ -73,7 +73,7 @@ const AttachmentUploader = ({ attachments, setAttachments }) => {
             ) : (
               <>
                 <ImageIcon className="w-6 h-6 mb-1" />
-                <span className="text-[10px] font-semibold">Add More</span>
+                <span className="text-xs font-semibold">Add More</span>
               </>
             )}
           </label>

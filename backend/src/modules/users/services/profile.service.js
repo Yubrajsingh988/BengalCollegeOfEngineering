@@ -13,7 +13,7 @@ const Profile = require("../models/Profile");
 const ApiError = require("../../../shared/errors/ApiError");
 const { syncUserIntelligence } = require("../../../engines/user-sync/syncUserIntelligence");
 
-const ALLOWED_PROFILE_FIELDS = ["fullName","headline","bio","avatar","avatarPublicId","coverImage","coverImagePublicId","branch","department","currentYear","passoutYear","currentCompany","currentRole","location","interests","searchableSkills","socialLinks","visibility","isMentor","semester","section"];
+const ALLOWED_PROFILE_FIELDS = ["fullName","headline","bio","avatar","avatarPublicId","coverImage","coverImagePublicId","branch","department","currentYear","passoutYear","currentCompany","currentRole","careerGoal","location","interests","searchableSkills","socialLinks","visibility","isMentor","semester","section"];
 
 const updateProfile = async (userId, payload) => {
   const profile = await Profile.findOne({ userId });

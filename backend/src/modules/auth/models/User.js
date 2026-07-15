@@ -110,6 +110,39 @@ const userSchema = new mongoose.Schema(
       default: 0
     },
 
+    refreshTokens: [
+      {
+        sessionId: {
+          type: String,
+          required: true
+        },
+        tokenHash: {
+          type: String,
+          required: true
+        },
+        expiresAt: {
+          type: Date,
+          required: true
+        },
+        userAgent: {
+          type: String,
+          default: null
+        },
+        ipAddress: {
+          type: String,
+          default: null
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now
+        },
+        lastUsedAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ],
+
     passwordChangedAt: {
       type: Date,
       default: null
@@ -230,6 +263,7 @@ userSchema.methods.markLoginFailure = async function () {
 
 userSchema.methods.invalidateSessions = async function () {
   this.tokenVersion = (this.tokenVersion || 0) + 1;
+  this.refreshTokens = [];
   return this.save();
 };
 

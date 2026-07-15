@@ -30,18 +30,18 @@ export const ResourceDetailViewer = ({ resource }) => {
   };
 
   return (
-    <div className="bg-[#1a1a2e] border border-white/10 rounded-xl p-6 lg:p-8 shadow-2xl">
+    <div className="bg-white border border-slate-200 rounded-xl p-6 lg:p-8 shadow-2xl">
       <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
         <div>
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <StatusBadge status={resource.status} />
             <VisibilityBadge visibility={resource.visibility} section={resource.section} />
-            <span className="bg-white/5 text-indigo-300 text-xs px-2.5 py-1 rounded-full border border-indigo-500/20 uppercase tracking-wide">
+            <span className="bg-slate-100 text-indigo-600 text-xs px-2.5 py-1 rounded-full border border-indigo-100 uppercase tracking-wide">
               {resource.type.replace("_", " ")}
             </span>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">{resource.title}</h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">{resource.title}</h1>
+          <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500">
             <span className="flex items-center gap-1.5">
               <User size={16} />
               {resource.uploader?.name || "Unknown Uploader"}
@@ -65,7 +65,7 @@ export const ResourceDetailViewer = ({ resource }) => {
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleAction}
-            className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-lg font-medium transition-all"
+            className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-slate-900 px-5 py-2.5 rounded-lg font-medium transition-all"
           >
             {isLink ? <ExternalLink size={18} /> : <Download size={18} />}
             {isLink ? "Open Link" : "Download File"}
@@ -74,7 +74,7 @@ export const ResourceDetailViewer = ({ resource }) => {
       </div>
 
       <div className="prose prose-invert max-w-none mb-8">
-        <p className="text-slate-300 leading-relaxed text-lg">
+        <p className="text-slate-600 leading-relaxed text-lg">
           {resource.description || "No description provided."}
         </p>
       </div>
@@ -82,15 +82,15 @@ export const ResourceDetailViewer = ({ resource }) => {
       {resource.tags?.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-8">
           {resource.tags.map(tag => (
-            <span key={tag} className="bg-[#0f0f1a] text-slate-300 border border-white/10 px-3 py-1 rounded-md text-sm">
+            <span key={tag} className="bg-slate-50 text-slate-600 border border-slate-200 px-3 py-1 rounded-md text-sm">
               #{tag}
             </span>
           ))}
         </div>
       )}
 
-      <div className="border-t border-white/10 pt-6 mt-6">
-        <h3 className="text-lg font-semibold text-white mb-4">Rate this resource</h3>
+      <div className="border-t border-slate-200 pt-6 mt-6">
+        <h2 className="text-lg font-semibold text-slate-900 mb-4">Rate this resource</h2>
         <RatingStars resourceId={resource._id} />
       </div>
     </div>

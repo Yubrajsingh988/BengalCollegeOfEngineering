@@ -1,32 +1,4 @@
 // backend/src/modules/search/services/search.service.js
-//
-// UPDATED (Phase 3 — Search integration): added searchAll(), the only
-// change in this file. Every existing function below (searchUsers,
-// searchBySkill, buildSearchQuery, etc.) is byte-for-byte unchanged —
-// this file's job was always "search PEOPLE (SearchProfile)"; Learning
-// content lives in its own model/service (LearningSearchDocument.js /
-// learningSearch.service.js — see that file's header for why it's a
-// separate collection rather than a bolt-on to SearchProfile).
-// searchAll() is the thin seam that lets ONE query hit both indexes
-// and come back as one combined result, which is what actually closes
-// the "Search me Learning ka zero integration" gap — a global search
-// box has to return people AND resources/paths together, not force the
-// frontend to know two different endpoints exist.
-//
-// UPDATED (Phase 1 follow-up — Events search integration): added
-// searchEvents() and wired it into searchAll() as a third parallel
-// branch (Users + Learning + Events). This closes the other
-// zero-integration gap flagged in the phased upgrade plan: "Event.js
-// model already has a text index (title, description, venue) and a
-// tags field ... but search.service.js has no reference to Event".
-// Deliberately NOT given its own LearningSearchDocument-style synced
-// collection — Event is a small, single-collection domain (unlike
-// Learning's resource+path split), so searchEvents() reads Event
-// directly, same "search PEOPLE (SearchProfile)" directness this file
-// already has, rather than introducing a second sync pipeline for a
-// domain that doesn't need one. Read-only, one-directional: Search
-// reads FROM Events, Events never pushes INTO Search — same pull
-// pattern feedLearningInjector.js/feedEventInjector.js already use.
 const SearchProfile = require("../models/SearchProfile");
 const connectionService = require("../../connections/services/connection.service");
 const { searchLearningContent } = require("./learningSearch.service");
@@ -187,14 +159,6 @@ const projectByVisibility = (profile) => {
 
   return limited;
 };
-
-// FIXED: getConnectionStatusesForViewer() returns a Map whose values are
-// OBJECTS ({ status, requestId? }), not bare strings. This used to fall
-// back to the string "none" while leaving the CONNECTED/PENDING cases as
-// raw objects — an inconsistent shape, so a frontend checking
-// `connectionStatus === "connected"` would never match. Now every branch
-// unwraps to just the status string, so connectionStatus is always one
-// of "none" | "pending_sent" | "pending_received" | "connected".
 const attachConnectionStatuses = async (profiles, viewerId) => {
   if (!viewerId || profiles.length === 0) return profiles;
 
@@ -404,36 +368,6 @@ const getSearchStats = async () => {
     roleBreakdown
   };
 };
-
-// ── NEW (Phase 3) — combined people + Learning content search ──────
-//
-// Deliberately thin: runs searchUsers() (unchanged, above) and
-// learningSearch.service.js's searchLearningContent() IN PARALLEL and
-// returns them as two labeled buckets, rather than trying to merge
-// people and resources/paths into one artificially-unified list with
-// a fake shared "relevance score" — a Profile and a LearningResource
-// don't have comparable ranking signals (searchScore vs
-// popularityScore), so forcing one sort order across both would be
-// misleading. The frontend renders two sections ("People" / "Learning")
-// under one search box, same two-bucket pattern this codebase already
-// uses elsewhere (e.g. Feed's injectLearningResources() keeping
-// LearningResource cards visually distinct from FeedPost cards rather
-// than pretending they're the same entity).
-//
-// `learning` filters (contentType/careerTrack/department/semester/type/
-// difficulty/skill/tag) are passed through untouched to
-// searchLearningContent() — see that function for what each means.
-// Only `q`/`page`/`limit` are shared between the two searches; a
-// caller wanting different paging for people vs content should call
-// searchUsers()/searchLearningContent() separately instead.
-// ── Events search (Phase 1 follow-up) ───────────────────────────────
-// Mirrors getApprovedEvents()'s query shape in event.service.js exactly
-// (same status/isDeleted/isArchived filter, same q/category/tag regex
-// approach) rather than reusing that function directly — search.service.js
-// never imports another module's *.service.js the same way
-// learningSearch.service.js documents for its own reasoning, keeping
-// Search's read path independent of an internal Events service
-// signature that could change for reasons unrelated to search.
 const EVENTS_SEARCH_SELECT =
   "title description category tags venue isVirtual startTime endTime bannerUrl status organizedBy communityId";
 

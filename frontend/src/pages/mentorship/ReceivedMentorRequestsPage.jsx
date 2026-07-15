@@ -76,7 +76,7 @@ export default function ReceivedMentorRequestsPage() {
         {requests.length === 0 ? (
           <div className="bg-white/90 backdrop-blur-xl rounded-[2rem] p-16 text-center border border-white/70 shadow-[0_16px_60px_rgba(15,23,42,0.06)]">
             <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-slate-900">No requests yet</h3>
+            <h2 className="text-xl font-bold text-slate-900">No requests yet</h2>
             <p className="text-slate-500 mt-2">When students request your mentorship, they will appear here.</p>
           </div>
         ) : (
@@ -96,7 +96,7 @@ export default function ReceivedMentorRequestsPage() {
                   <div className="flex-1 space-y-4">
                     <div className="flex justify-between items-start gap-4">
                       <div>
-                        <h3 className="text-lg font-bold text-slate-900">{fullName}</h3>
+                        <h2 className="text-lg font-bold text-slate-900">{fullName}</h2>
                         <p className="text-sm font-medium text-slate-500 capitalize">Requested: {req.topic.replace('-', ' ')}</p>
                       </div>
                       <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${

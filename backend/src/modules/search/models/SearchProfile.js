@@ -58,6 +58,13 @@ const searchProfileSchema = new mongoose.Schema(
     department: { type: String, trim: true, default: "" },
     currentCompany: { type: String, trim: true, default: "" },
     currentRole: { type: String, trim: true, default: "" },
+
+    // Snapshot of Profile.careerGoal — read by recommendation.service.js's
+    // loadCandidateContext() so the recommendation engine never has to
+    // query Profile directly (SearchProfile stays the single read-model
+    // recommendation depends on, same discipline as every other field here).
+    careerGoal: { type: String, trim: true, default: "" },
+
     location: { type: String, trim: true, default: "" },
     passoutYear: { type: Number, default: null },
     visibility: { type: String, enum: ["public", "private"], default: "public" },

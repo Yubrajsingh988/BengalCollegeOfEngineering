@@ -52,7 +52,7 @@ const PostList = ({ scope = "feed", filters = {} }) => {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-4 py-4">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 mb-2">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 mb-2">
           <Sparkles className="w-4 h-4" />
           Loading your feed
         </div>
@@ -80,14 +80,14 @@ const PostList = ({ scope = "feed", filters = {} }) => {
       {posts.length === 0 && (
         <div className="text-center py-10 bg-white rounded-2xl border border-slate-200 shadow-sm">
           <p className="text-slate-500 font-medium">No posts to show right now.</p>
-          <p className="text-sm text-slate-400 mt-1">Try switching filters or wait for new activity.</p>
+          <p className="text-sm text-slate-500 mt-1">Try switching filters or wait for new activity.</p>
         </div>
       )}
 
       <div ref={loaderRef} className="flex justify-center py-4 h-12 mt-2">
         {isFetchingNextPage && <Loader2 className="w-6 h-6 animate-spin text-primary-400" />}
         {!hasNextPage && posts.length > 0 && (
-          <p className="text-sm text-slate-400 font-medium">You've caught up on everything!</p>
+          <p className="text-sm text-slate-500 font-medium">You've caught up on everything!</p>
         )}
       </div>
     </div>

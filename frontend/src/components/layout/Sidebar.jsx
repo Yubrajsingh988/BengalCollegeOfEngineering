@@ -15,7 +15,7 @@ const navClass = ({ isActive }) =>
 function NavGroup({ title, children }) {
   return (
     <div className="mb-3">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-1">{title}</p>
+      <p className="text-[11px] font-semibold text-slate-500 px-3 mb-1">{title}</p>
       <div className="space-y-0.5">{children}</div>
     </div>
   );
@@ -46,39 +46,33 @@ export default function Sidebar({ collapsed, onClose }) {
       {/* Mobile Overlay */}
       {!collapsed && (
         <div
-          className="fixed inset-0 bg-slate-900/50 z-30 lg:hidden"
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden animate-fade-in"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar */}
       <aside className={`
-        fixed inset-y-0 left-0 z-40 h-full
-        w-72 bg-white/92 border-r border-slate-200/80 backdrop-blur-xl
-        flex flex-col transition-transform duration-300 ease-out shadow-sm
+        fixed inset-y-0 left-0 z-50 h-[100dvh]
+        w-[240px] bg-white border-r border-slate-200/80
+        flex flex-col transition-transform duration-300 ease-out
         ${collapsed ? '-translate-x-full' : 'translate-x-0'}
         lg:static lg:translate-x-0 lg:flex-shrink-0
       `}>
         {/* Logo */}
-        <div className="px-5 py-5 border-b border-slate-200/80">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-600 to-sky-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-teal-600/20">
+        <div className="px-4 py-4 border-b border-slate-200/80">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-600 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-sm shadow-primary-600/20">
               <Zap className="w-4 h-4 text-white" />
             </div>
             <div>
-              <span className="font-display font-bold text-slate-900 text-base leading-none tracking-tight">BCET Connect</span>
-              <p className="text-[10px] text-slate-500 mt-0.5 uppercase tracking-[0.22em] font-bold">Career Network</p>
+              <span className="font-display font-bold text-slate-900 text-[15px] leading-none tracking-tight">BCET Connect</span>
             </div>
-          </div>
-
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 mb-1">Workspace</p>
-            <p className="text-sm font-semibold text-slate-800 leading-snug">Focused tools for careers, networking, mentorship, and communities.</p>
           </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-2">
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
           <NavGroup title="Discover">
             <NavItem to="/feed"           icon={Activity}       label="Feed"          end />
             <NavItem to="/communities"    icon={Users}          label="Communities"   end />
@@ -126,20 +120,17 @@ export default function Sidebar({ collapsed, onClose }) {
         </nav>
 
         {/* User Profile Bottom */}
-        <div className="px-3 py-4 border-t border-slate-200/80">
-          <div className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-slate-50/80 border border-slate-200/80 transition-colors">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-100 to-sky-100 flex items-center justify-center flex-shrink-0 text-teal-800 font-bold text-sm border border-teal-200/60">
+        <div className="px-3 py-3 border-t border-slate-200/80">
+          <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-100 to-blue-100 flex items-center justify-center flex-shrink-0 text-primary-800 font-bold text-sm border border-primary-200/60">
               {user?.fullName?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-800 truncate">{user?.fullName || 'User'}</p>
-              <span className={`badge text-[10px] ${ROLE_COLORS[role] || 'badge-neutral'}`}>
-                {ROLE_LABELS[role] || role}
-              </span>
+              <p className="text-[13px] font-semibold text-slate-800 truncate">{user?.fullName || 'User'}</p>
             </div>
             <button
               onClick={logout}
-              className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all"
               title="Logout"
             >
               <LogOut className="w-4 h-4" />

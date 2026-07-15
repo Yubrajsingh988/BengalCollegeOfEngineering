@@ -1,25 +1,4 @@
 // backend/src/modules/users/models/Profile.js
-//
-// FIX: Removed `profileSchema.index({ role: 1 })`. The `role` field
-// already declares `index: true` inline below — having both caused
-// Mongoose's "Duplicate schema index" warning on server boot.
-// No behavior change: the index still exists, it's just declared once.
-//
-// UPDATED (Learning module foundation): Added `semester`, `section`,
-// `isCR`. Academic Learning's visibility hierarchy (Department →
-// Semester → Subject → Resources) reads these three fields directly
-// off Profile — nothing else on the model changes, and no existing
-// query/index is touched. `currentYear` (1-4) is deliberately left
-// alone and NOT used to derive semester — 1 year = 2 semesters, so
-// deriving one from the other is ambiguous. Faculty/student sets
-// `semester` explicitly during profile setup instead.
-//
-// `isCR` is intentionally NOT part of the student-editable Joi schema
-// (see profile.validator.js) — it can only be flipped by a future
-// Faculty-only endpoint, never by the student's own profile-update
-// route. Kept here on Profile (not a separate collection) for the same
-// "future-proof flag on User/Profile" reasoning already used for
-// `isMentor`.
 
 const mongoose = require("mongoose");
 
@@ -80,6 +59,15 @@ const profileSchema = new mongoose.Schema(
     passoutYear: { type: Number },
     currentCompany: { type: String, trim: true, default: "" },
     currentRole: { type: String, trim: true, default: "" },
+
+    // Recommendation module input (Phase 1 — Career Goal Alignment Score).
+    // Free-text on purpose (e.g. "Backend Developer", "Data Scientist") —
+    // matched against job.title/job.category via token overlap in
+    // recommendation/utils/scoreCalculator.js's calculateCareerGoalScore.
+    // Empty string is a valid/expected state for users who haven't set
+    // one yet; that dimension falls back to a neutral score, not a penalty.
+    careerGoal: { type: String, trim: true, maxlength: 150, default: "" },
+
     location: { type: String, trim: true, default: "" },
     profileCompletion: { type: Number, min: 0, max: 100, default: 0 },
     recommendationEnabled: { type: Boolean, default: false },

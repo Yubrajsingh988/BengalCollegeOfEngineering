@@ -14,3 +14,10 @@ test("abusive feed content is blocked", () => {
   assert.equal(result.status, MODERATION_STATUS.BLOCKED);
   assert.ok(result.reasons.length > 0);
 });
+
+test("inflected profanity is blocked", () => {
+  const result = inspectContent("fucking ass");
+  assert.equal(result.status, MODERATION_STATUS.BLOCKED);
+  assert.ok(result.reasons.includes("blocked_term:fuck"));
+  assert.ok(result.reasons.includes("blocked_term:ass"));
+});

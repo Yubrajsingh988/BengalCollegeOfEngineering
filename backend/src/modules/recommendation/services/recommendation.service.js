@@ -1,29 +1,29 @@
 // backend/src/modules/recommendation/services/recommendation.service.js
 //
-// PHASE 3 UPDATE: loadCandidateContext() now also reads LearningProgress
-// (completed resources) — Recommendation READS Learning, same
-// pull-only discipline this module already keeps toward SearchProfile/
-// Education/Experience. Recommendation never writes to Learning, never
-// controls it — exact same boundary the brainstorm doc asked for
-// ("Learning Recommendation Engine ko consume karega, Recommendation
-// Learning ko control nahi karega").
+// ⚠️  DEPRECATED — do NOT add new imports of this file.
 //
-// NOTE ON FIELD NAME: LearningResource currently stores topic/skill
-// words in a single `tags` field (the skills[]/topics[] split flagged
-// as Phase 2 hasn't been applied yet). completedSkills below reads
-// from `tags` for that reason — once Phase 2 ships (skills[]/topics[]
-// split on LearningResource), swap the populate/select below from
-// `tags` to `skills` with a one-line change here, nothing else in this
-// file needs to move.
-
+// This is the legacy recommendation pipeline (Phase 0-2). All active
+// consumers have been migrated to domains/job/job.recommender.js which
+// uses the repository pattern and live-tunable score weights:
+//   - modules/jobs/services/application.service.js  → Fix 2
+//   - modules/jobs/ai/jobContextProvider.js          → Fix 2
+//   - modules/feed/services/feedRecommendationInjector.js → Fix 2 + 4
+//
+// This file is kept (not deleted) intentionally — removal is a separate
+// deliberate PR after team review. Until then, treat it as dead code.
+// ──────────────────────────────────────────────────────────────────────
 const SearchProfile = require("../../search/models/SearchProfile");
 const Education = require("../../users/models/Education");
 const Experience = require("../../users/models/Experience");
 const Job = require("../../jobs/models/Job");
 const LearningProgress = require("../../learning/models/LearningProgress");
+const UserStatistics = require("../../analytics/models/UserStatistics");
 const { canUserAccessJob } = require("../../jobs/services/job.service");
 const Profile = require("../../users/models/Profile");
 const ApiError = require("../../../shared/errors/ApiError");
+const { track } = require("../../analytics/services/analytics.service");
+const EVENTS = require("../../../shared/events/eventNames");
+const recommendationCache = require("./recommendationCache.service");
 
 const { calculateJobMatch } = require("./matchScore.service");
 const { rankAndPaginate } = require("./ranking.service");
@@ -33,12 +33,6 @@ const {
   MIN_PROFILE_COMPLETION_FOR_RECOMMENDATION
 } = require("../constants/scoreWeights");
 const SAFE_SCAN_LIMIT = Number(RECOMMENDATION_SCAN_LIMIT) > 0 ? Number(RECOMMENDATION_SCAN_LIMIT) : 300;
-
-// Cap on how many completed resources are read per candidate — same
-// "cheap, not exhaustive" reasoning RECOMMENDATION_SCAN_LIMIT already
-// applies to the Job pool scan below; a candidate's completed-topics
-// signal doesn't need every historical row, just a representative
-// recent sample.
 const LEARNING_PROGRESS_SCAN_LIMIT = 100;
 
 const pickLatestEducation = (educationList = []) => {
@@ -66,12 +60,6 @@ const calculateTotalExperienceMonths = (experienceList = []) => {
   );
 };
 
-// Reads ONLY completed LearningProgress rows, populates each
-// resource's `tags` — flattens + dedupes into one skill list. Wrapped
-// so a Learning-side failure (missing model, bad data) never breaks
-// job recommendations, which existed and worked long before Learning
-// did — same defensive stance calculateMatchScoreForApplication()
-// below already takes toward the WHOLE candidate context.
 const loadCompletedLearningSkills = async (userId) => {
   try {
     const completedRows = await LearningProgress.find({ userId, status: "completed" })
@@ -88,19 +76,21 @@ const loadCompletedLearningSkills = async (userId) => {
 
     return Array.from(skillSet);
   } catch (err) {
-    // Silent fallback — see file header. A Learning-side read failure
-    // must degrade to "no completed-topics signal", never throw and
-    // block job recommendations entirely.
     return [];
   }
 };
 
 const loadCandidateContext = async (userId) => {
-  const [searchProfile, educationList, experienceList, completedLearningSkills] = await Promise.all([
+  const [searchProfile, educationList, experienceList, completedLearningSkills, activityStats] = await Promise.all([
     SearchProfile.findOne({ userId }).lean(),
-    Education.find({ userId }).select("cgpa branch endYear startYear current").lean(),
+    Education.find({ userId }).select("cgpa branch endYear startYear current activeBacklogs").lean(),
     Experience.find({ userId }).select("startDate endDate currentlyWorking").lean(),
-    loadCompletedLearningSkills(userId)
+    loadCompletedLearningSkills(userId),
+    // Phase 1: reused for Activity Score. Nightly-cron-computed cache
+    // (see modules/analytics/jobs/nightlyAggregation.cron.js) — may be
+    // null for brand-new users before the first cron run; scoreCalculator
+    // handles that with a neutral fallback, not a crash or a 0.
+    UserStatistics.findOne({ userId }).lean()
   ]);
 
   if (!searchProfile) {
@@ -111,13 +101,6 @@ const loadCandidateContext = async (userId) => {
 
   const latestEducation = pickLatestEducation(educationList);
   const experienceMonths = calculateTotalExperienceMonths(experienceList);
-
-  // mergedSkills now folds in completed-learning skills too — this is
-  // the ONE line that actually wires "Learning + Jobs" skill-gap
-  // matching the brainstorm doc asked for: a candidate who completed a
-  // "MongoDB" resource but never listed it on their resume/projects
-  // will now match jobs requiring MongoDB, without touching
-  // matchScore.service.js at all (it only ever reads mergedSkills).
   const mergedSkills = Array.from(new Set([...(searchProfile.mergedSkills || []), ...completedLearningSkills]));
 
   return {
@@ -126,15 +109,12 @@ const loadCandidateContext = async (userId) => {
     branch: searchProfile.branch || latestEducation?.branch || "",
     passoutYear: searchProfile.passoutYear,
     cgpa: latestEducation?.cgpa ?? null,
-    // Backlog abhi kahin track nahi hota (Education model me field hi nahi hai).
-    // eligibility.service.js isko null dekh kar "benefit of doubt" deta hai.
-    backlogCount: null,
+    backlogCount: latestEducation?.activeBacklogs ?? null,
+    careerGoal: searchProfile.careerGoal || "",
+    activityStats,
     mergedSkills,
     resumeSkills: searchProfile.resumeSkills || [],
     projectSkills: searchProfile.projectSkills || [],
-    // Exposed separately too (not just folded into mergedSkills) — so
-    // a future UI can show "these X skills came from Learning" as its
-    // own breakdown, without re-deriving the LearningProgress query.
     completedLearningSkills,
     experienceMonths,
     profileCompletion: searchProfile.profileCompletion || 0,
@@ -153,16 +133,61 @@ const loadCandidateJobPool = async (userId, userRole) => {
     .sort({ "metadata.featured": -1, "metadata.priority": -1, createdAt: -1 })
     .limit(SAFE_SCAN_LIMIT)
     .lean();
-  const visibleJobs = [];
-  for (const job of jobs) {
-    if (await canUserAccessJob(job, userId, userRole, viewerProfile)) {
-      visibleJobs.push(job);
-    }
-  }
-  return visibleJobs;
+
+  const accessFlags = await Promise.all(
+    jobs.map((job) => canUserAccessJob(job, userId, userRole, viewerProfile))
+  );
+
+  return jobs.filter((_, index) => accessFlags[index]);
 };
 
-const getRecommendedJobs = async (userId, { page = 1, limit = 10, minScore = RECOMMENDATION_MIN_SCORE } = {}) => {
+const trackRecommendationsShown = (userId, scoredItems) => {
+  scoredItems.forEach(({ job, match }) => {
+    track({
+      event: EVENTS.RECOMMENDATION_NEW_JOB_MATCH,
+      actorId: userId,
+      targetId: job._id,
+      targetType: "job",
+      metadata: {
+        finalScore: match.finalScore,
+        matchLabel: match.matchLabel,
+        context: "list"
+      }
+    });
+  });
+};
+
+const trackCachedRecommendationsShown = (userId, jobs = []) => {
+  jobs.forEach((job) => {
+    track({
+      event: EVENTS.RECOMMENDATION_NEW_JOB_MATCH,
+      actorId: userId,
+      targetId: job._id,
+      targetType: "job",
+      metadata: {
+        finalScore: job.matchScore,
+        matchLabel: job.matchLabel,
+        context: "list",
+        servedFromCache: true
+      }
+    });
+  });
+};
+
+const getRecommendedJobs = async (
+  userId,
+  { page = 1, limit = 10, minScore = RECOMMENDATION_MIN_SCORE, forceRefresh = false } = {}
+) => {
+  const cacheParams = { page, limit, minScore };
+
+  if (!forceRefresh) {
+    const cached = recommendationCache.get(userId, cacheParams);
+    if (cached) {
+      trackCachedRecommendationsShown(userId, cached.jobs);
+      return { ...cached, meta: { ...cached.meta, servedFromCache: true } };
+    }
+  }
+
   const candidate = await loadCandidateContext(userId);
 
   if (!candidate.recommendationEnabled || candidate.profileCompletion < MIN_PROFILE_COMPLETION_FOR_RECOMMENDATION) {
@@ -195,16 +220,22 @@ const getRecommendedJobs = async (userId, { page = 1, limit = 10, minScore = REC
     skillBreakdown: match.skillBreakdown
   }));
 
-  return {
+  const result = {
     jobs,
     pagination,
     meta: {
       recommendationsEnabled: true,
       profileCompletion: candidate.profileCompletion,
       scannedJobs: jobPool.length,
-      completedLearningSkillsCount: candidate.completedLearningSkills.length
+      completedLearningSkillsCount: candidate.completedLearningSkills.length,
+      servedFromCache: false
     }
   };
+
+  recommendationCache.set(userId, cacheParams, result);
+  trackRecommendationsShown(userId, items);
+
+  return result;
 };
 
 const getJobMatchForCandidate = async (userId, jobId) => {
@@ -217,11 +248,17 @@ const getJobMatchForCandidate = async (userId, jobId) => {
     throw ApiError.notFound("Job not found");
   }
 
-  return {
-    job,
-    candidate,
-    match: calculateJobMatch(candidate, job)
-  };
+  const match = calculateJobMatch(candidate, job);
+
+  track({
+    event: EVENTS.RECOMMENDATION_NEW_JOB_MATCH,
+    actorId: userId,
+    targetId: job._id,
+    targetType: "job",
+    metadata: { finalScore: match.finalScore, matchLabel: match.matchLabel, context: "detail" }
+  });
+
+  return { job, candidate, match };
 };
 
 const calculateMatchScoreForApplication = async (userId, job) => {

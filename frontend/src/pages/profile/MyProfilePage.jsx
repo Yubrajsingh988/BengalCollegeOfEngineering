@@ -6,8 +6,10 @@ import {
   MapPin, Briefcase, GraduationCap, Link as LinkIcon, Edit, Share2, Download,
   Eye, Users, ShieldCheck, Activity, TrendingUp, Sparkles, FileText, Star,
   Award, ChevronRight, CheckCircle2, Zap, Plus, ExternalLink, Calendar,
-  Code, FolderGit2, Trash2, XIcon
+  Code, FolderGit2, Trash2, XIcon, AlertTriangle
 } from 'lucide-react';
+import { getResumeReview } from '../../api/ai.api';
+import AIResponsePanel from '../../components/ai/AIResponsePanel';
 import { 
   getMyProfile, updateProfile, uploadAvatar,
   getExperiences, addExperience, deleteExperience, updateExperience,
@@ -23,8 +25,8 @@ const ModalWrapper = ({ title, onClose, children, maxWidth = 'max-w-xl' }) => (
   <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
     <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} className={`bg-white rounded-[2rem] shadow-2xl w-full ${maxWidth} overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]`}>
       <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 flex-shrink-0 bg-slate-50/50">
-        <h3 className="text-xl font-black text-slate-900 tracking-tight">{title}</h3>
-        <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:bg-slate-200 hover:text-slate-700 rounded-xl transition-colors"><XIcon className="w-5 h-5" /></button>
+        <h2 className="text-xl font-black text-slate-900 tracking-tight">{title}</h2>
+        <button type="button" onClick={onClose} className="p-2 text-slate-500 hover:bg-slate-200 hover:text-slate-700 rounded-xl transition-colors"><XIcon className="w-5 h-5" /></button>
       </div>
       <div className="px-8 py-6 overflow-y-auto custom-scrollbar">{children}</div>
     </motion.div>
@@ -51,7 +53,7 @@ const CircularProgress = ({ value, label, color, size = 100, strokeWidth = 8 }) 
           <span className="text-xl font-black text-slate-900">{value || 0}%</span>
         </div>
       </div>
-      <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mt-3 text-center">{label}</p>
+      <p className="text-xs sm:text-xs font-bold text-slate-500 uppercase tracking-wider mt-3 text-center">{label}</p>
     </div>
   );
 };
@@ -62,7 +64,7 @@ const EmptyState = ({ icon: Icon, title, description, actionText, onAction }) =>
     <div className="w-16 h-16 bg-white shadow-sm border border-slate-100 rounded-2xl flex items-center justify-center mb-4">
       <Icon className="w-8 h-8 text-indigo-400" />
     </div>
-    <h3 className="text-lg font-bold text-slate-900 mb-2">{title}</h3>
+    <h2 className="text-lg font-bold text-slate-900 mb-2">{title}</h2>
     <p className="text-sm text-slate-500 max-w-sm mb-6">{description}</p>
     {actionText && (
       <button onClick={onAction} className="px-6 py-2.5 bg-white border border-slate-200 text-indigo-600 font-bold rounded-xl shadow-sm hover:border-indigo-200 hover:bg-indigo-50 transition-all flex items-center gap-2">
@@ -95,6 +97,12 @@ export default function MyProfilePage() {
   const projects = projData?.data?.projects || projData?.data || [];
   const resumes = resData?.data?.resumes || resData?.data || [];
   
+  const { data: aiReviewData, isPending: isPendingReview, error: reviewError, refetch: refetchReview } = useQuery({ 
+    queryKey: ['my-resume-review'], 
+    queryFn: getResumeReview,
+    enabled: resumes.length > 0 
+  });
+
   const [activeTab, setActiveTab] = useState('Overview');
   const [modal, setModal] = useState(null);
   const [editId, setEditId] = useState(null);
@@ -274,7 +282,7 @@ export default function MyProfilePage() {
                 </div>
                 <div>
                   <h4 className="text-xl sm:text-2xl font-black text-slate-900 leading-none">{stat.val}</h4>
-                  <p className="text-[9px] sm:text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mt-1.5">{stat.label}</p>
+                  <p className="text-[11px] sm:text-xs font-extrabold text-slate-500 uppercase tracking-widest mt-1.5">{stat.label}</p>
                 </div>
               </div>
             ))}
@@ -283,8 +291,8 @@ export default function MyProfilePage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
              <div className="absolute top-0 right-0 p-4"><Sparkles className="w-5 h-5 text-amber-400" /></div>
              <div className="text-center w-full mb-4">
-               <h3 className="font-black text-slate-900 flex items-center justify-center gap-1.5">AI Career Health</h3>
-               <p className="text-[10px] sm:text-xs font-bold text-slate-500">Based on recruiter preferences</p>
+               <h2 className="font-black text-slate-900 flex items-center justify-center gap-1.5">AI Career Health</h2>
+               <p className="text-xs sm:text-xs font-bold text-slate-500">Based on recruiter preferences</p>
              </div>
              <div className="flex items-center justify-center gap-8 sm:gap-12 w-full">
                <CircularProgress value={aiScores.completion} label="Profile" color="text-indigo-600" size={75} strokeWidth={6} />
@@ -323,10 +331,10 @@ export default function MyProfilePage() {
                 {activeTab === 'Overview' && (
                   <div className="space-y-6">
                     <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm relative overflow-hidden group">
-                      <h3 className="text-base sm:text-lg font-black text-slate-900 mb-4 flex items-center justify-between">
+                      <h2 className="text-base sm:text-lg font-black text-slate-900 mb-4 flex items-center justify-between">
                         <span className="flex items-center gap-2"><FileText className="w-5 h-5 text-indigo-500" /> Professional Summary</span>
-                        <button onClick={() => { setBioInput({ fullName: profile.fullName, headline: profile.headline, bio: profile.bio, location: profile.location, branch: profile.branch, department: profile.department, currentYear: profile.currentYear, passoutYear: profile.passoutYear, currentCompany: profile.currentCompany, currentRole: profile.currentRole, visibility: profile.visibility || 'public', recommendationEnabled: profile.recommendationEnabled || false, isMentor: profile.isMentor || false, interests: profile.interests?.join(', ') || '', searchableSkills: profile.searchableSkills?.join(', ') || '', github: profile.socialLinks?.github, linkedin: profile.socialLinks?.linkedin, portfolio: profile.socialLinks?.portfolio, website: profile.socialLinks?.website }); setModal('bio'); }} className="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-slate-50 transition-colors bg-slate-50 sm:bg-transparent"><Edit className="w-4 h-4" /></button>
-                      </h3>
+                        <button onClick={() => { setBioInput({ fullName: profile.fullName, headline: profile.headline, bio: profile.bio, location: profile.location, branch: profile.branch, department: profile.department, currentYear: profile.currentYear, passoutYear: profile.passoutYear, currentCompany: profile.currentCompany, currentRole: profile.currentRole, visibility: profile.visibility || 'public', recommendationEnabled: profile.recommendationEnabled || false, isMentor: profile.isMentor || false, interests: profile.interests?.join(', ') || '', searchableSkills: profile.searchableSkills?.join(', ') || '', github: profile.socialLinks?.github, linkedin: profile.socialLinks?.linkedin, portfolio: profile.socialLinks?.portfolio, website: profile.socialLinks?.website }); setModal('bio'); }} className="text-slate-500 hover:text-indigo-600 p-2 rounded-lg hover:bg-slate-50 transition-colors bg-slate-50 sm:bg-transparent"><Edit className="w-4 h-4" /></button>
+                      </h2>
                       {profile.bio ? (
                         <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium whitespace-pre-wrap">{profile.bio}</p>
                       ) : (
@@ -349,7 +357,7 @@ export default function MyProfilePage() {
                 {activeTab === 'Experience' && (
                   <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
                     <div className="flex items-center justify-between mb-6 sm:mb-8">
-                      <h3 className="text-lg sm:text-xl font-black text-slate-900">Experience</h3>
+                      <h2 className="text-lg sm:text-xl font-black text-slate-900">Experience</h2>
                       <button onClick={() => { setEditId(null); setExpInput({ position: '', company: '', companyDomain: '', employmentType: 'full-time', industry: '', location: '', startDate: '', endDate: '', description: '', achievements: '', skillsUsed: '' }); setModal('exp'); }} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
                     </div>
                     <div className="relative border-l-2 border-slate-100 ml-2 sm:ml-4 space-y-8 sm:space-y-10">
@@ -359,12 +367,12 @@ export default function MyProfilePage() {
                         experiences.map((exp, index) => (
                           <div key={exp._id || index} className="relative pl-6 sm:pl-8 group">
                             <div className="absolute -left-[17px] top-1 w-8 h-8 bg-white border-2 border-slate-200 rounded-full flex items-center justify-center group-hover:border-indigo-500 group-hover:text-indigo-500 transition-colors shadow-sm">
-                              <Briefcase className="w-4 h-4 text-slate-400 group-hover:text-indigo-500" />
+                              <Briefcase className="w-4 h-4 text-slate-500 group-hover:text-indigo-500" />
                             </div>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-1 sm:mb-2 gap-1 sm:gap-4">
                               <h4 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-indigo-600 transition-colors leading-tight">{exp.position}</h4>
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] sm:text-xs font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2 sm:px-3 py-1 rounded-md w-fit flex items-center gap-1.5">
+                                <span className="text-xs sm:text-xs font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2 sm:px-3 py-1 rounded-md w-fit flex items-center gap-1.5">
                                   <Calendar className="w-3 h-3" />
                                   {exp.startDate ? new Date(exp.startDate).getFullYear() : 'N/A'} - {exp.current || !exp.endDate ? 'Present' : new Date(exp.endDate).getFullYear()}
                                 </span>
@@ -375,11 +383,11 @@ export default function MyProfilePage() {
                                 </div>
                               </div>
                             </div>
-                            <h5 className="text-xs sm:text-sm font-bold text-slate-700 mb-2 sm:mb-3">{exp.company} <span className="text-slate-400 mx-1">•</span> <span className="capitalize">{exp.employmentType}</span> {exp.location && <span className="text-slate-400 mx-1">•</span>} {exp.location}</h5>
+                            <h5 className="text-xs sm:text-sm font-bold text-slate-700 mb-2 sm:mb-3">{exp.company} <span className="text-slate-500 mx-1">•</span> <span className="capitalize">{exp.employmentType}</span> {exp.location && <span className="text-slate-500 mx-1">•</span>} {exp.location}</h5>
                             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium whitespace-pre-wrap mb-3">{exp.description}</p>
                             {exp.skillsUsed && exp.skillsUsed.length > 0 && (
                               <div className="flex flex-wrap gap-1.5">
-                                {exp.skillsUsed.map((s, i) => <span key={i} className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">{s}</span>)}
+                                {exp.skillsUsed.map((s, i) => <span key={i} className="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">{s}</span>)}
                               </div>
                             )}
                           </div>
@@ -393,7 +401,7 @@ export default function MyProfilePage() {
                 {activeTab === 'Education' && (
                   <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
                     <div className="flex items-center justify-between mb-6 sm:mb-8">
-                      <h3 className="text-lg sm:text-xl font-black text-slate-900">Education</h3>
+                      <h2 className="text-lg sm:text-xl font-black text-slate-900">Education</h2>
                       <button onClick={() => { setEditId(null); setEduInput({ institution: '', degree: '', branch: '', specialization: '', educationLevel: 'bachelor', startYear: '', endYear: '', gradeType: 'cgpa', cgpa: '', location: '' }); setModal('edu'); }} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
                     </div>
                     <div className="relative border-l-2 border-slate-100 ml-2 sm:ml-4 space-y-8 sm:space-y-10">
@@ -403,12 +411,12 @@ export default function MyProfilePage() {
                         educations.map((edu, index) => (
                           <div key={edu._id || index} className="relative pl-6 sm:pl-8 group">
                             <div className="absolute -left-[17px] top-1 w-8 h-8 bg-white border-2 border-slate-200 rounded-full flex items-center justify-center group-hover:border-indigo-500 group-hover:text-indigo-500 transition-colors shadow-sm">
-                              <GraduationCap className="w-4 h-4 text-slate-400 group-hover:text-indigo-500" />
+                              <GraduationCap className="w-4 h-4 text-slate-500 group-hover:text-indigo-500" />
                             </div>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-1 sm:mb-2 gap-1 sm:gap-4">
                               <h4 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-indigo-600 transition-colors leading-tight">{edu.institution}</h4>
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] sm:text-xs font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2 sm:px-3 py-1 rounded-md w-fit flex items-center gap-1.5">
+                                <span className="text-xs sm:text-xs font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2 sm:px-3 py-1 rounded-md w-fit flex items-center gap-1.5">
                                   <Calendar className="w-3 h-3" />
                                   {edu.startYear} - {edu.current || !edu.endYear ? 'Present' : edu.endYear}
                                 </span>
@@ -432,7 +440,7 @@ export default function MyProfilePage() {
                 {activeTab === 'Projects' && (
                   <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
                     <div className="flex items-center justify-between mb-6 sm:mb-8">
-                      <h3 className="text-lg sm:text-xl font-black text-slate-900">Projects</h3>
+                      <h2 className="text-lg sm:text-xl font-black text-slate-900">Projects</h2>
                       <button onClick={() => { setEditId(null); setProjInput({ title: '', description: '', projectType: 'personal', status: 'completed', githubUrl: '', demoUrl: '', startDate: '', endDate: '', techStack: '' }); setModal('proj'); }} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
                     </div>
                     {projects.length === 0 ? (
@@ -445,13 +453,13 @@ export default function MyProfilePage() {
                                <div>
                                  <h4 className="font-black text-slate-900 group-hover:text-indigo-600 text-base sm:text-lg mb-1 leading-tight">{proj.title}</h4>
                                  <div className="flex gap-2 items-center">
-                                   <span className="text-[9px] uppercase tracking-wider font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{proj.projectType}</span>
-                                   <span className="text-[9px] uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{proj.status}</span>
+                                   <span className="text-[11px] uppercase tracking-wider font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{proj.projectType}</span>
+                                   <span className="text-[11px] uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{proj.status}</span>
                                  </div>
                                </div>
                                <div className="flex items-center gap-1">
-                                 {proj.demoUrl && <a href={proj.demoUrl} target="_blank" rel="noreferrer" className="p-1.5 bg-white hover:bg-indigo-50 rounded-lg text-slate-400 hover:text-indigo-600 border border-slate-200 transition-colors"><ExternalLink className="w-4 h-4" /></a>}
-                                 {proj.githubUrl && <a href={proj.githubUrl} target="_blank" rel="noreferrer" className="p-1.5 bg-white hover:bg-indigo-50 rounded-lg text-slate-400 hover:text-indigo-600 border border-slate-200 transition-colors"><Code className="w-4 h-4" /></a>}
+                                 {proj.demoUrl && <a href={proj.demoUrl} target="_blank" rel="noreferrer" className="p-1.5 bg-white hover:bg-indigo-50 rounded-lg text-slate-500 hover:text-indigo-600 border border-slate-200 transition-colors"><ExternalLink className="w-4 h-4" /></a>}
+                                 {proj.githubUrl && <a href={proj.githubUrl} target="_blank" rel="noreferrer" className="p-1.5 bg-white hover:bg-indigo-50 rounded-lg text-slate-500 hover:text-indigo-600 border border-slate-200 transition-colors"><Code className="w-4 h-4" /></a>}
                                  <div className="opacity-0 group-hover:opacity-100 transition-all flex items-center gap-0.5 ml-1 bg-white border border-slate-200 rounded-lg shadow-sm">
                                    <button onClick={() => { setEditId(proj._id); setProjInput({ title: proj.title, description: proj.description, projectType: proj.projectType, status: proj.status, githubUrl: proj.githubUrl || '', demoUrl: proj.demoUrl || '', startDate: proj.startDate ? proj.startDate.substring(0,10) : '', endDate: proj.endDate ? proj.endDate.substring(0,10) : '', techStack: proj.techStack?.join(', ') || '' }); setModal('proj'); }} className="p-1.5 text-indigo-500 hover:bg-indigo-50 rounded-l-lg transition-colors"><Edit className="w-3.5 h-3.5" /></button>
                                    <div className="w-px h-4 bg-slate-200" />
@@ -463,7 +471,7 @@ export default function MyProfilePage() {
                              {proj.techStack?.length > 0 && (
                                <div className="flex flex-wrap gap-1.5 mt-auto">
                                  {proj.techStack.map((t, i) => (
-                                   <span key={i} className="text-[10px] font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm">{t}</span>
+                                   <span key={i} className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm">{t}</span>
                                  ))}
                                </div>
                              )}
@@ -478,7 +486,7 @@ export default function MyProfilePage() {
                 {activeTab === 'Skills' && (
                   <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
                     <div className="flex items-center justify-between mb-6 sm:mb-8">
-                      <h3 className="text-lg sm:text-xl font-black text-slate-900">Skills</h3>
+                      <h2 className="text-lg sm:text-xl font-black text-slate-900">Skills</h2>
                       <button onClick={() => { setEditId(null); setSkillInput({ skillName: '', category: '', level: 'beginner', yearsOfExperience: 0 }); setModal('skill'); }} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
                     </div>
                     {skills.length === 0 ? (
@@ -492,7 +500,7 @@ export default function MyProfilePage() {
                                <div className="flex flex-col">
                                  <span className="text-sm font-bold text-slate-800 leading-none">{skill.skillName}</span>
                                  {(skill.level || skill.yearsOfExperience > 0) && (
-                                    <span className="text-[10px] font-bold text-slate-400 mt-1 capitalize">{skill.level} • {skill.yearsOfExperience}y exp</span>
+                                    <span className="text-xs font-bold text-slate-500 mt-1 capitalize">{skill.level} • {skill.yearsOfExperience}y exp</span>
                                  )}
                                </div>
                                <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-1 flex items-center gap-1">
@@ -511,7 +519,7 @@ export default function MyProfilePage() {
                 {activeTab === 'Resume' && (
                   <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
                     <div className="flex items-center justify-between mb-6 sm:mb-8">
-                      <h3 className="text-lg sm:text-xl font-black text-slate-900">Resumes</h3>
+                      <h2 className="text-lg sm:text-xl font-black text-slate-900">Resumes</h2>
                       <input type="file" ref={fileInputRef} onChange={handleResumeChange} className="hidden" accept=".pdf,.doc,.docx" />
                       <button onClick={() => fileInputRef.current?.click()} disabled={uploadResumeMut.isPending} className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors">
                         {uploadResumeMut.isPending ? <div className="w-3 h-3 border-2 border-indigo-700/30 border-t-indigo-700 rounded-full animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Upload
@@ -528,9 +536,9 @@ export default function MyProfilePage() {
                               <div className="min-w-0">
                                 <h4 className="font-bold text-slate-900 text-sm sm:text-lg truncate mb-1">{resume.fileName || resume.originalName || 'My_Resume.pdf'}</h4>
                                 <div className="flex flex-wrap gap-2">
-                                  <span className="text-[10px] font-bold text-slate-400">Uploaded {new Date(resume.createdAt).toLocaleDateString()}</span>
-                                  {resume.parseStatus === 'completed' && <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-1.5 rounded border border-emerald-100 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Parsed</span>}
-                                  {resume.isDefault && <span className="text-[10px] font-bold bg-amber-50 text-amber-600 px-1.5 rounded border border-amber-100 flex items-center gap-1"><Star className="w-3 h-3" /> Default</span>}
+                                  <span className="text-xs font-bold text-slate-500">Uploaded {new Date(resume.createdAt).toLocaleDateString()}</span>
+                                  {resume.parseStatus === 'completed' && <span className="text-xs font-bold bg-emerald-50 text-emerald-600 px-1.5 rounded border border-emerald-100 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Parsed</span>}
+                                  {resume.isDefault && <span className="text-xs font-bold bg-amber-50 text-amber-600 px-1.5 rounded border border-amber-100 flex items-center gap-1"><Star className="w-3 h-3" /> Default</span>}
                                 </div>
                               </div>
                             </div>
@@ -547,6 +555,43 @@ export default function MyProfilePage() {
                         ))}
                       </div>
                     )}
+
+                    {resumes.length > 0 && (
+                      <div className="mt-8">
+                        <AIResponsePanel 
+                          isLoading={isPendingReview}
+                          error={reviewError}
+                          data={aiReviewData?.data}
+                          onRetry={() => refetchReview()}
+                          title="AI Resume Review"
+                        >
+                          {aiReviewData?.data && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                              <div className="bg-emerald-50/50 p-5 rounded-xl border border-emerald-100">
+                                 <h4 className="font-bold text-emerald-800 mb-3 flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-emerald-600" /> Strengths</h4>
+                                 <ul className="space-y-2">
+                                   {aiReviewData.data.strengths?.map((item, idx) => (
+                                     <li key={idx} className="text-sm text-emerald-700 flex items-start gap-2">
+                                       <span className="text-emerald-500 mt-1 flex-shrink-0">•</span> {item}
+                                     </li>
+                                   ))}
+                                 </ul>
+                              </div>
+                              <div className="bg-amber-50/50 p-5 rounded-xl border border-amber-100">
+                                 <h4 className="font-bold text-amber-800 mb-3 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-600" /> Improvements</h4>
+                                 <ul className="space-y-2">
+                                   {aiReviewData.data.improvements?.map((item, idx) => (
+                                     <li key={idx} className="text-sm text-amber-700 flex items-start gap-2">
+                                       <span className="text-amber-500 mt-1 flex-shrink-0">•</span> {item}
+                                     </li>
+                                   ))}
+                                 </ul>
+                              </div>
+                            </div>
+                          )}
+                        </AIResponsePanel>
+                      </div>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -559,7 +604,7 @@ export default function MyProfilePage() {
                 <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
                   <Zap className="w-4 h-4 text-indigo-600" />
                 </div>
-                <h3 className="font-black text-slate-900">Career Insights</h3>
+                <h2 className="font-black text-slate-900">Career Insights</h2>
               </div>
               <div className="space-y-3 sm:space-y-4">
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
@@ -567,7 +612,7 @@ export default function MyProfilePage() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
                     <div>
                       <h4 className="text-[11px] sm:text-xs font-bold text-slate-900 mb-1">Strong Technical Profile</h4>
-                      <p className="text-[10px] text-slate-500 font-medium">Your current skills match 85% of high-paying remote jobs on our network.</p>
+                      <p className="text-xs text-slate-500 font-medium">Your current skills match 85% of high-paying remote jobs on our network.</p>
                     </div>
                   </div>
                 </div>

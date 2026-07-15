@@ -2,6 +2,8 @@ import axiosClient from "./axiosClient";
 
 export const getApprovedEvents = (params) => axiosClient.get("/events", { params });
 export const getEventById = (eventId) => axiosClient.get(`/events/${eventId}`);
+export const getEventByIdWithRecommendations = (eventId) => axiosClient.get(`/events/${eventId}`, { params: { recommend: true } });
+export const getAIRecommendedEvents = (params) => axiosClient.get("/events/ai-recommend", { params });
 export const getMyEvents = (params) => axiosClient.get("/events/organizer/my", { params });
 export const getPendingEvents = (params) => axiosClient.get("/events/admin/pending", { params });
 

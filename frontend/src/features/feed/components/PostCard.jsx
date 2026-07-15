@@ -23,35 +23,32 @@ const PostCard = ({ post }) => {
   const isModerated = post.status === "hidden" || post.moderationStatus === "blocked";
 
   return (
-    <article className={`bg-white rounded-2xl shadow-sm border p-5 mb-6 hover:shadow-md transition-shadow relative ${
-      post.isRecommendation ? "border-violet-200 bg-violet-50/20" : post.isCommunityPost ? "border-cyan-100 bg-cyan-50/15" : "border-slate-200"
+    <article className={`bg-white sm:rounded-2xl border-b sm:border p-4 sm:p-5 mb-2 sm:mb-4 relative ${
+      post.isRecommendation ? "border-violet-200 bg-violet-50/10" : post.isCommunityPost ? "border-cyan-100 bg-cyan-50/10" : "border-slate-200"
     }`}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-lg overflow-hidden">
+          <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-lg overflow-hidden border border-slate-200">
             {post.authorId?.avatar || post.author?.avatar ? (
-              <img src={post.authorId?.avatar || post.author?.avatar} alt={authorName} className="w-full h-full object-cover" />
+              <img loading="lazy" src={post.authorId?.avatar || post.author?.avatar} alt={authorName} className="w-full h-full object-cover" />
             ) : (
               authorName.charAt(0).toUpperCase()
             )}
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-bold text-slate-800 text-[15px] truncate">{authorName}</h4>
-              {role && <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">{role}</span>}
-            </div>
-            <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5 flex-wrap">
-              {post.createdAt ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true }) : "just now"}
-              <span>•</span>
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 border rounded-full ${badge.className}`}>
+          <div className="min-w-0 flex-1 flex flex-col justify-center">
+            <div className="flex items-center gap-1.5 flex-wrap leading-tight">
+              <p className="font-bold text-slate-900 text-[14px] hover:underline cursor-pointer">{authorName}</p>
+              {role && <span className="text-[13px] text-slate-500 truncate capitalize">• {role}</span>}
+              <span className="text-[13px] text-slate-500">• {post.createdAt ? formatDistanceToNow(new Date(post.createdAt)) : "now"}</span>
+              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider ml-1 ${badge.className}`}>
                 <BadgeIcon className="w-3 h-3" />
                 {badge.label}
               </span>
-            </p>
+            </div>
           </div>
         </div>
         {canShowAdminTools && (post.isPinned || post.isCommunityPost || post.isRecommendation) && (
-          <button className="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors">
+          <button aria-label="More options" className="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
             <MoreHorizontal className="w-5 h-5" />
           </button>
         )}
@@ -62,14 +59,14 @@ const PostCard = ({ post }) => {
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-widest text-violet-600">Suggested Job</p>
-              <h3 className="font-extrabold text-slate-900 text-lg mt-1">{post.job?.title}</h3>
+              <h2 className="font-extrabold text-slate-900 text-lg mt-1">{post.job?.title}</h2>
               <p className="text-sm text-slate-600">{post.job?.company} {post.job?.location ? `• ${post.job.location}` : ""}</p>
             </div>
             <div className="text-right">
               <div className="text-xs font-bold text-violet-700 bg-violet-50 px-3 py-1.5 rounded-full inline-flex">
                 {post.matchLabel || "Recommended"}
               </div>
-              <p className="text-[11px] text-slate-400 mt-2 font-semibold">{post.matchScore ? `${post.matchScore}% match` : ""}</p>
+              <p className="text-[11px] text-slate-500 mt-2 font-semibold">{post.matchScore ? `${post.matchScore}% match` : ""}</p>
             </div>
           </div>
         </div>
@@ -90,7 +87,7 @@ const PostCard = ({ post }) => {
       )}
 
       {post.content && (
-        <p className="text-slate-800 text-[15px] leading-relaxed whitespace-pre-wrap mb-4">
+        <p className="text-slate-900 text-[14px] sm:text-[15px] leading-normal whitespace-pre-wrap mb-3 mt-1 font-normal break-words">
           {post.content}
         </p>
       )}
@@ -106,10 +103,10 @@ const PostCard = ({ post }) => {
               post.attachments.length === 3 && idx === 0 ? "col-span-2" : ""
             }`}>
               {a.type === "image" ? (
-                <img
+                <img loading="lazy"
                   src={a.url}
                   alt="Post attachment"
-                  className="w-full h-auto max-h-[400px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
+                  className="w-full h-auto max-h-[500px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
                 />
               ) : (
                 <div className="p-4 flex items-center gap-3 cursor-pointer hover:bg-slate-100 transition-colors">

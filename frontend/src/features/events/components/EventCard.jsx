@@ -19,7 +19,7 @@ export default function EventCard({ event, variant = 'discovery', onAction }) {
       {/* Banner */}
       {event.bannerUrl ? (
         <div className="w-full h-48 overflow-hidden relative">
-          <img
+          <img loading="lazy"
             src={event.bannerUrl}
             alt={event.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -44,9 +44,9 @@ export default function EventCard({ event, variant = 'discovery', onAction }) {
       <div className="p-5 flex flex-col flex-grow">
         {/* Header */}
         <div className="flex justify-between items-start mb-2">
-          <h3 className="text-xl font-bold text-slate-800 line-clamp-1" title={event.title}>
+          <h2 className="text-xl font-bold text-slate-800 line-clamp-1" title={event.title}>
             {event.title}
-          </h3>
+          </h2>
           {!isOrganizer && (
             <span className="px-2.5 py-1 bg-teal-50 text-teal-700 text-xs font-bold rounded-full uppercase tracking-wide whitespace-nowrap ml-2 max-w-[120px] truncate">
               {event.category?.replace('-', ' ')}
@@ -57,21 +57,21 @@ export default function EventCard({ event, variant = 'discovery', onAction }) {
         {/* Details */}
         <div className="space-y-2 mb-4 text-sm text-slate-600 flex-grow">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+            <Calendar className="w-4 h-4 text-slate-500 shrink-0" />
             <span className="truncate">
               {dayjs(event.startTime).format('MMM D, YYYY h:mm A')}
             </span>
           </div>
           <div className="flex items-center gap-2">
             {event.isVirtual ? (
-              <Video className="w-4 h-4 text-slate-400 shrink-0" />
+              <Video className="w-4 h-4 text-slate-500 shrink-0" />
             ) : (
-              <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+              <MapPin className="w-4 h-4 text-slate-500 shrink-0" />
             )}
             <span className="truncate">{event.isVirtual ? 'Virtual Event' : event.venue}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-slate-400 shrink-0" />
+            <Users className="w-4 h-4 text-slate-500 shrink-0" />
             <span>
               {seatsLabel} {isFull ? '(full)' : ''}
             </span>

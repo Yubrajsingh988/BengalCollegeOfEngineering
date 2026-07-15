@@ -91,7 +91,7 @@ function MyEventsContent() {
       ) : events.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-slate-100">
           <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-slate-700">No events found</h3>
+          <h2 className="text-lg font-bold text-slate-700">No events found</h2>
           <p className="text-slate-500 mb-4">You haven't created any events yet.</p>
           <Link to="/events/create" className="text-teal-600 font-medium hover:underline">Create your first event</Link>
         </div>
@@ -101,9 +101,9 @@ function MyEventsContent() {
             <div key={event._id} className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between hover:shadow-md transition-shadow">
               <div className="flex-grow">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-bold text-slate-800">
+                  <h2 className="text-xl font-bold text-slate-800">
                     <Link to={`/events/${event._id}`} className="hover:text-teal-600 transition-colors">{event.title}</Link>
-                  </h3>
+                  </h2>
                   <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full border uppercase tracking-wide ${getStatusColor(event.status)}`}>
                     {event.status}
                   </span>
@@ -111,11 +111,11 @@ function MyEventsContent() {
                 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-slate-400" />
+                    <Clock className="w-4 h-4 text-slate-500" />
                     <span>{dayjs(event.startTime).format('MMM D, YYYY h:mm A')}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Users className="w-4 h-4 text-slate-400" />
+                    <Users className="w-4 h-4 text-slate-500" />
                     <span>{event.registrationCount} Registered</span>
                   </div>
                 </div>

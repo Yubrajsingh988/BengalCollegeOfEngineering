@@ -78,7 +78,7 @@ export default function MyApplicationsPage() {
             ].map((s, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 className={`${s.bg} rounded-2xl p-4 border border-slate-200 shadow-sm`}>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{s.label}</p>
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{s.label}</p>
                 <p className={`text-2xl font-black mt-1 ${s.color}`}>{s.val}</p>
               </motion.div>
             ))}
@@ -106,7 +106,7 @@ export default function MyApplicationsPage() {
             <div className="w-20 h-20 bg-slate-50 border border-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-5">
               <FileText className="w-10 h-10 text-slate-300" />
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-2">No applications yet</h3>
+            <h2 className="text-xl font-black text-slate-900 mb-2">No applications yet</h2>
             <p className="text-sm text-slate-500 font-medium mb-6 max-w-xs mx-auto">
               Start applying to jobs to track your progress here.
             </p>
@@ -134,33 +134,33 @@ export default function MyApplicationsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                       {/* Job Icon */}
                       <div className="w-11 h-11 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center shrink-0">
-                        <Briefcase className="w-5 h-5 text-slate-400" />
+                        <Briefcase className="w-5 h-5 text-slate-500" />
                       </div>
 
                       {/* Job Info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg border ${statusInfo.cls}`}>
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-black uppercase tracking-wider rounded-lg border ${statusInfo.cls}`}>
                             <StatusIcon className="w-3 h-3" />
                             {statusInfo.label}
                           </span>
                           {job.status && JOB_STATUS_COLORS[job.status] && (
-                            <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded border ${JOB_STATUS_COLORS[job.status]}`}>
+                            <span className={`px-2 py-0.5 text-xs font-bold uppercase rounded border ${JOB_STATUS_COLORS[job.status]}`}>
                               Job {job.status}
                             </span>
                           )}
                           {matchScore !== null && (
-                            <span className={`px-2 py-0.5 text-[10px] font-bold rounded border ${matchScore >= 70 ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+                            <span className={`px-2 py-0.5 text-xs font-bold rounded border ${matchScore >= 70 ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
                               {matchScore}% Match
                             </span>
                           )}
                         </div>
-                        <h3 className="font-black text-slate-900 text-base sm:text-lg leading-tight">
+                        <h2 className="font-black text-slate-900 text-base sm:text-lg leading-tight">
                           {job.title || 'Job Title'}
-                        </h3>
+                        </h2>
                         <p className="text-sm font-semibold text-slate-500 mt-0.5">{job.company || ''}</p>
 
-                        <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-400 font-semibold">
+                        <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-500 font-semibold">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" />
                             Applied {new Date(app.appliedAt || app.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -177,7 +177,7 @@ export default function MyApplicationsPage() {
                         </div>
 
                         {app.coverLetter && (
-                          <p className="text-xs text-slate-400 mt-2 italic line-clamp-2 border-l-2 border-slate-200 pl-2">
+                          <p className="text-xs text-slate-500 mt-2 italic line-clamp-2 border-l-2 border-slate-200 pl-2">
                             "{app.coverLetter}"
                           </p>
                         )}

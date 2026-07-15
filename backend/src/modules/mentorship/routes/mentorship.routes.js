@@ -1,10 +1,17 @@
 // backend/src/modules/mentorship/routes/mentorship.routes.js
+//
+// UPDATED (AI Phase 4): GET /mentors/ai-rank route added — authMiddleware
+// (not optionalAuthMiddleware) since mentor_match needs req.user.id to
+// build context. Placed as a static segment among the other "/mentors/*"
+// routes, before "/profile/:mentorId" dynamic routes, same static-before-
+// dynamic ordering already used for "/mentors/verified" and "/mentors/top".
+
 const express = require("express");
 const router = express.Router();
 
 const { authMiddleware, optionalAuthMiddleware } = require("../../../shared/middlewares/auth.middleware");
 const { allowRoles } = require("../../../shared/middlewares/roleMiddleware");
-const { mentorshipRequestLimiter } = require("../../../shared/security/rateLimiters");
+const { mentorshipRequestLimiter, aiLimiter } = require("../../../shared/security/rateLimiters");
 
 const { validateBecomeMentor, validateUpdateMentorProfile, validateUpdateVisibility } = require("../validators/mentorProfile.validator");
 const { validateCreateRequest, validateAcceptRequest, validateRejectRequest, validateCancelRequest } = require("../validators/mentorRequest.validator");
@@ -22,7 +29,8 @@ const {
   verifyMentorController,
   listMentorsController,
   getVerifiedMentorsController,
-  getTopMentorsController
+  getTopMentorsController,
+  getAIRankedMentorsController // NEW (AI Phase 4)
 } = require("../controllers/mentorProfile.controller");
 
 const {
@@ -49,6 +57,7 @@ const { MENTOR_ELIGIBLE_ROLES, MENTORSHIP_REQUESTER_ROLES } = require("../consta
 router.get("/mentors", optionalAuthMiddleware, listMentorsController);
 router.get("/mentors/verified", optionalAuthMiddleware, getVerifiedMentorsController);
 router.get("/mentors/top", optionalAuthMiddleware, getTopMentorsController);
+router.get("/mentors/ai-rank", authMiddleware, aiLimiter, getAIRankedMentorsController); // NEW (AI Phase 4)
 
 router.post("/profile", authMiddleware, allowRoles(...MENTOR_ELIGIBLE_ROLES), mentorshipRequestLimiter, validateBecomeMentor, becomeMentorController);
 router.get("/profile/me", authMiddleware, getMyMentorProfileController);

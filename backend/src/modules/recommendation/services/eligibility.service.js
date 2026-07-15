@@ -48,7 +48,10 @@ const isBranchEligible = (job, candidateBranch) => {
 const isCGPAEligible = (job, candidateCGPA) => {
   const minimumCGPA = Number(job?.eligibility?.minimumCGPA || 0);
   if (!minimumCGPA || minimumCGPA <= 0) return true;
-  if (candidateCGPA === null || candidateCGPA === undefined) return true;
+  // Fix 5: null CGPA must NOT be treated as eligible when the job has a
+  // CGPA requirement. Previously returning true here let students bypass
+  // CGPA gates by not adding their CGPA to their education profile.
+  if (candidateCGPA === null || candidateCGPA === undefined) return false;
   return Number(candidateCGPA) >= minimumCGPA;
 };
 const isPassoutYearEligible = (job, candidatePassoutYear) => {

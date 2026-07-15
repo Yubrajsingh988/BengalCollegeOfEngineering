@@ -25,8 +25,8 @@ export default function ReopenJobModal({ isOpen, onClose, job, onConfirm, isPend
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
         <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-900">Reopen Job</h3>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:bg-slate-200 rounded-xl transition-colors">✕</button>
+          <h2 className="text-lg font-bold text-slate-900">Reopen Job</h2>
+          <button onClick={onClose} className="p-2 text-slate-500 hover:bg-slate-200 rounded-xl transition-colors">✕</button>
         </div>
         <div className="p-6">
           <h4 className="font-semibold text-slate-800 mb-2 truncate">{job?.title}</h4>
@@ -36,7 +36,7 @@ export default function ReopenJobModal({ isOpen, onClose, job, onConfirm, isPend
             <div>
               <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">New Deadline</label>
               <div className="relative">
-                <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
                 <input
                   type="date"
                   value={deadline}

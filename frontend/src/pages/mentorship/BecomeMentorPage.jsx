@@ -18,7 +18,7 @@ const AVAILABILITY_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday
 
 const FloatingInput = ({ label, icon: Icon, error, ...props }) => (
   <div className="relative group">
-    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
       {Icon && <Icon className="w-5 h-5" />}
     </div>
     <input 
@@ -196,7 +196,7 @@ export default function BecomeMentorPage() {
                                 }}
                                 className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm"
                               />
-                              <span className="text-slate-400">to</span>
+                              <span className="text-slate-500">to</span>
                               <input
                                 type="time"
                                 value={field.value.find(v => v.day === day)?.endTime || ''}

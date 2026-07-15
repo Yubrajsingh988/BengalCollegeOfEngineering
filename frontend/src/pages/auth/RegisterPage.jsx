@@ -97,12 +97,12 @@ function StepIndicator({ currentStep }) {
                 {isCompleted ? (
                   <CheckCircle2 className="w-4 h-4 text-white" />
                 ) : (
-                  <StepIcon className={`w-4 h-4 ${isActive ? "text-primary-600" : "text-slate-400"}`} />
+                  <StepIcon className={`w-4 h-4 ${isActive ? "text-primary-600" : "text-slate-500"}`} />
                 )}
               </div>
               <span
-                className={`text-[10px] mt-1.5 font-semibold transition-colors duration-300 uppercase tracking-wider
-                  ${isCompleted || isActive ? "text-primary-700" : "text-slate-400"}`}
+                className={`text-xs mt-1.5 font-semibold transition-colors duration-300 uppercase tracking-wider
+                  ${isCompleted || isActive ? "text-primary-700" : "text-slate-500"}`}
               >
                 {step.label}
               </span>
@@ -144,9 +144,9 @@ export default function RegisterPage() {
       if (!data.identityId?.trim()) delete data.identityId;
       const res = await registerUser(data);
       if (res.success) {
-        toast.success("Account created! Please sign in to continue 🎉");
-        navigate("/login", {
-          state: { registered: true, identifier: data.email },
+        toast.success("Verification code sent to your email.");
+        navigate("/verify-email", {
+          state: { identifier: data.email, mode: "registration" },
         });
       }
     } catch (err) {
@@ -302,7 +302,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowPass((p) => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 transition-colors p-1"
                   tabIndex={-1}
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -334,7 +334,7 @@ export default function RegisterPage() {
             <div>
               <label className="label flex items-center justify-between">
                 Identity ID
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Optional</span>
+                <span className="text-slate-500 text-xs uppercase font-bold tracking-wider">Optional</span>
               </label>
               <input
                 id="identityId"
@@ -370,7 +370,7 @@ export default function RegisterPage() {
               ) : (
                 <UserPlus className="w-5 h-5" />
               )}
-              {loading ? "Creating account..." : "Create Account"}
+              {loading ? "Sending code..." : "Send Verification Code"}
             </button>
           </form>
 

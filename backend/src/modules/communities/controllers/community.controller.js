@@ -1,9 +1,14 @@
 // backend/src/modules/communities/controllers/community.controller.js
+//
+// UPDATED (AI Phase 5): getAIRecommendedCommunitiesController added —
+// community_recommend agent called via getSuggestion(). Best-effort:
+// AI down = fallback returned, normal routes are never affected.
 const communityService = require("../services/community.service");
-const communitySearchService = require("../services/communitySearch.service"); // NEW
+const communitySearchService = require("../services/communitySearch.service");
 const sendResponse = require("../../../shared/response/sendResponse");
 const asyncHandler = require("../../../shared/utils/asyncHandler");
 const logger = require("../../../shared/logger/logger");
+const { getSuggestion } = require("../../ai/orchestrator/aiOrchestrator");
 
 const createCommunityController = asyncHandler(async (req, res) => {
   const result = await communityService.createCommunity(req.user.id, req.body);
@@ -53,11 +58,26 @@ const searchCommunitiesController = asyncHandler(async (req, res) => {
   });
 });
 
+// NEW (AI Phase 5) — GET /communities/ai-recommend?category=X&limit=Y
+// requiredContextKeys: ["communities"] (see agentConfig.js).
+const getAIRecommendedCommunitiesController = asyncHandler(async (req, res) => {
+  const result = await getSuggestion("community_recommend", req.user.id, {}, {
+    category: req.query.category,
+    limit: req.query.limit
+  });
+  return sendResponse(res, {
+    success: true,
+    message: "AI community recommendations fetched",
+    data: result
+  });
+});
+
 module.exports = {
   createCommunityController,
   updateCommunityController,
   archiveCommunityController,
   getCommunityByIdController,
   listPublicCommunitiesController,
-  searchCommunitiesController // NEW
+  searchCommunitiesController,
+  getAIRecommendedCommunitiesController // NEW (AI Phase 5)
 };

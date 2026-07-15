@@ -10,6 +10,8 @@ const MentorProfile = require("../../modules/mentorship/models/MentorProfile");
 const SearchProfile = require("../../modules/search/models/SearchProfile");
 const calculateSearchScore = require("./calculateSearchScore");
 const { normalizeSkillList } = require("../../modules/recommendation/utils/normalization");
+const recommendationCache = require("../../modules/recommendation/services/recommendationCache.service");
+const logger = require("../../shared/logger/logger");
 
 const normalizeText = (value) => {
   if (value === null || value === undefined || (typeof value !== "string" && typeof value !== "number")) {
@@ -245,6 +247,7 @@ const buildSearchProfile = async (userId) => {
     department: profile?.department || "",
     currentCompany: profile?.currentCompany || "",
     currentRole: profile?.currentRole || "",
+    careerGoal: profile?.careerGoal || "",
     location: profile?.location || "",
     passoutYear: nullableYear(profile?.passoutYear),
     visibility: profile?.visibility || "public",
@@ -294,6 +297,12 @@ const buildSearchProfile = async (userId) => {
     { $set: searchProfileData },
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );
+
+  try {
+    recommendationCache.invalidateForUser(String(userId));
+  } catch (error) {
+    logger.error("recommendationCache.invalidateForUser failed", error);
+  }
 
   return searchProfile;
 };

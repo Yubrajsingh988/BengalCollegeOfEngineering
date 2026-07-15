@@ -40,7 +40,7 @@ export default function Pagination({
       {pages.map((page, index) => {
         if (page === '...') {
           return (
-            <span key={`ellipsis-${index}`} className="px-3 py-2 text-slate-400">
+            <span key={`ellipsis-${index}`} className="px-3 py-2 text-slate-500">
               <MoreHorizontal className="w-4 h-4" />
             </span>
           );

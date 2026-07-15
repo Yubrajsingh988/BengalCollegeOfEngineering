@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Search } from 'lucide-react';
-import { getApprovedEvents } from '../../api/events.api';
+import { Calendar, Search, Sparkles } from 'lucide-react';
+import { getApprovedEvents, getAIRecommendedEvents } from '../../api/events.api';
+import { useQuery } from '@tanstack/react-query';
+import AIBadge from '../../components/ai/AIBadge';
 import EventCard from '../../features/events/components/EventCard';
 import EventsErrorBoundary from '../../features/events/components/EventsErrorBoundary';
 import { EventCardSkeleton } from '../../features/events/components/SkeletonLoaders';
@@ -17,6 +19,16 @@ const SEARCH_DEBOUNCE_MS = 500;
 
 function EventsPageContent() {
   const [events, setEvents] = useState([]);
+  
+  const { data: aiData, isPending: aiLoading } = useQuery({
+    queryKey: ['ai-recommended-events'],
+    queryFn: async () => {
+      const res = await getAIRecommendedEvents({ limit: 4 });
+      return res.data;
+    },
+    retry: false
+  });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
@@ -106,10 +118,28 @@ function EventsPageContent() {
         </div>
       </div>
 
+      {/* AI Recommended Events */}
+      {aiData?.events && aiData.events.length > 0 && (
+        <div className="mb-10">
+          <div className="flex items-center gap-3 mb-6">
+            <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-indigo-500" />
+              Recommended for You
+            </h2>
+            <AIBadge confidence={aiData.confidence} source={aiData.source} />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {aiData.events.map(event => (
+              <EventCard key={event._id} event={event} variant="discovery" />
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Filters Bar */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-8 flex flex-col md:flex-row gap-4">
         <form onSubmit={handleSearch} className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
           <input 
             type="text" 
             placeholder="Search events by title, tag, venue..." 
@@ -164,7 +194,7 @@ function EventsPageContent() {
       ) : events.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl shadow-sm border border-slate-100">
           <Calendar className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-slate-700">No events found</h3>
+          <h2 className="text-xl font-bold text-slate-700">No events found</h2>
           <p className="text-slate-500 mt-2 max-w-md mx-auto">Try adjusting your filters or search terms to find what you're looking for.</p>
         </div>
       ) : (

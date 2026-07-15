@@ -60,27 +60,36 @@ const CreatePostBox = () => {
   }, [content]);
 
   return (
-    <div className="bg-white rounded-[28px] shadow-[0_12px_40px_rgba(15,23,42,0.08)] border border-slate-200/80 p-5 sm:p-6 mb-6 transition-all hover:shadow-[0_16px_50px_rgba(15,23,42,0.1)]">
-      <div className="flex items-start gap-4">
-        <div className="relative flex-shrink-0">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#635BFF] via-[#7C3AED] to-[#EC4899] flex items-center justify-center text-white font-black text-lg shadow-lg shadow-[#635BFF]/20">
-            {user?.fullName?.charAt(0).toUpperCase() || "U"}
-          </div>
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white" />
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 mb-6 transition-all hover:border-slate-300">
+      <div className="flex gap-3 items-center mb-3">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-600 to-sky-600 flex items-center justify-center text-white font-bold flex-shrink-0">
+          {user?.fullName?.charAt(0).toUpperCase() || "U"}
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <div>
-              <p className="text-sm font-black text-slate-900">Create post</p>
-              <p className="text-xs text-slate-500">Share updates, wins, resources, or announcements with your network.</p>
-            </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
-              <Sparkles className="w-3.5 h-3.5 text-[#635BFF]" />
-              Feed composer
-            </div>
-          </div>
+        <div className="flex-1 min-w-0 bg-slate-50 rounded-full border border-slate-200 px-4 py-2.5 flex items-center gap-2 focus-within:border-slate-300 focus-within:bg-white transition-colors">
+          <textarea
+            ref={textareaRef}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            maxLength={3000}
+            rows={1}
+            className="w-full bg-transparent resize-none border-none focus:ring-0 p-0 text-slate-800 placeholder:text-slate-500 text-sm outline-none overflow-hidden"
+            placeholder="What's on your mind?"
+          />
+          <label htmlFor="file-upload" className="cursor-pointer text-slate-500 hover:text-slate-600 transition-colors flex-shrink-0">
+            <ImageIcon className="w-5 h-5" />
+          </label>
+        </div>
+      </div>
+      
+      {attachments.length > 0 && (
+        <div className="pl-[52px] mb-3">
+          <AttachmentUploader attachments={attachments} setAttachments={setAttachments} />
+        </div>
+      )}
 
-          <div className="flex flex-wrap gap-2 mb-4">
+      {(content.trim().length > 0 || attachments.length > 0) && (
+        <div className="flex items-center justify-between pl-[52px] pt-2 border-t border-slate-100 mt-2 animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center gap-2">
             <div className="relative">
               <select
                 value={type}
@@ -88,83 +97,36 @@ const CreatePostBox = () => {
                   const nextType = e.target.value;
                   setType(!canCreateAnnouncement && nextType === "announcement" ? "text" : nextType);
                 }}
-                className="appearance-none bg-slate-50 border border-slate-200 rounded-full pl-4 pr-10 py-2.5 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#635BFF]/20"
+                className="appearance-none bg-slate-50 border border-slate-200 rounded-lg pl-2 pr-6 py-1 text-[11px] font-semibold text-slate-600 focus:outline-none"
               >
                 {POST_TYPES.map((item) => (
                   <option key={item.value} value={item.value}>{item.label}</option>
                 ))}
                 {showAnnouncement && <option value="announcement">Announcement</option>}
               </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3 h-3 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
-
+            
             <button
               type="button"
-              onClick={() => setVisibility("public")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold border transition-colors ${
-                visibility === "public"
-                  ? "bg-[#635BFF]/10 border-[#635BFF]/20 text-[#635BFF]"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
+              onClick={() => setVisibility(visibility === "public" ? "connections_only" : "public")}
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
             >
-              <Globe className="w-4 h-4" /> Public
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setVisibility("connections_only")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold border transition-colors ${
-                visibility === "connections_only"
-                  ? "bg-slate-900 border-slate-900 text-white"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <Lock className="w-4 h-4" /> Connections
+              {visibility === "public" ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+              {visibility === "public" ? "Public" : "Connections"}
             </button>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4 focus-within:border-[#635BFF]/30 focus-within:bg-white transition-colors">
-            <textarea
-              ref={textareaRef}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              maxLength={3000}
-              rows={2}
-              className="w-full bg-transparent resize-none border-none focus:ring-0 p-0 text-slate-800 placeholder:text-slate-400 text-[15px] leading-relaxed outline-none overflow-hidden"
-              placeholder="What do you want to share with your network?"
-            />
-
-            <AttachmentUploader attachments={attachments} setAttachments={setAttachments} />
-          </div>
-
-          <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-              <Megaphone className="w-4 h-4" />
-              {visibility === "connections_only" ? "Visible to connections" : "Visible to everyone"}
-            </div>
-
-            <div className="flex items-center gap-3">
-              <label htmlFor="file-upload" className="px-4 py-2.5 text-[#635BFF] bg-[#635BFF]/10 hover:bg-[#635BFF]/15 border border-[#635BFF]/15 rounded-full cursor-pointer transition-colors flex items-center gap-2">
-                <ImageIcon className="w-5 h-5" />
-                <span className="text-sm font-bold">Add media</span>
-              </label>
-
-              <button
-                onClick={handleSubmit}
-                disabled={isPending || (!content.trim() && attachments.length === 0)}
-                className={`rounded-full px-6 py-2.5 flex items-center gap-2 text-sm font-bold shadow-sm transition-all ${
-                  isPending || (!content.trim() && attachments.length === 0)
-                    ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                    : "bg-[#635BFF] hover:bg-[#524be3] text-white hover:shadow-lg active:scale-[0.98]"
-                }`}
-              >
-                {isPending ? "Posting..." : "Post"}
-                {!isPending && <Send className="w-4 h-4" />}
-              </button>
-            </div>
-          </div>
+          <button
+            onClick={handleSubmit}
+            disabled={isPending || (!content.trim() && attachments.length === 0)}
+            className="rounded-full px-4 py-1.5 flex items-center gap-1.5 text-[13px] font-bold bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
+          >
+            {isPending ? "Posting..." : "Post"}
+            {!isPending && <Send className="w-3.5 h-3.5" />}
+          </button>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -35,10 +35,10 @@ const EmptyState = ({
         </div>
       )}
 
-      <h3 className="text-lg font-semibold text-slate-800 mb-2 font-['Outfit']">{title}</h3>
+      <h2 className="text-lg font-semibold text-slate-800 mb-2 font-['Outfit']">{title}</h2>
 
       {finalDescription && (
-        <p className="text-slate-400 text-sm max-w-sm leading-relaxed mb-6">{finalDescription}</p>
+        <p className="text-slate-500 text-sm max-w-sm leading-relaxed mb-6">{finalDescription}</p>
       )}
 
       {finalActionLabel && finalOnAction && (

@@ -189,7 +189,7 @@ export default function EventCheckIn() {
                       <div key={reg._id} className={`flex items-center justify-between p-4 rounded-xl border ${isCheckedIn ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-200'}`}>
                         <div className="flex items-center gap-3">
                           {person.avatarUrl ? (
-                            <img src={person.avatarUrl} alt={displayName} className="w-10 h-10 rounded-full object-cover" />
+                            <img loading="lazy" src={person.avatarUrl} alt={displayName} className="w-10 h-10 rounded-full object-cover" />
                           ) : (
                             <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
                               {displayName.charAt(0).toUpperCase()}

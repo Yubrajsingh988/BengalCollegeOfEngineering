@@ -11,6 +11,7 @@ const LoginPage             = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage          = lazy(() => import('./pages/auth/RegisterPage'));
 const ResetPasswordPage     = lazy(() => import('./pages/auth/ResetPasswordPage'));
 const AccountStatusPage     = lazy(() => import('./pages/auth/AccountStatusPage'));
+const VerifyEmailPage       = lazy(() => import('./pages/auth/VerifyEmailPage'));
 
 // ─── Admin Portal ─────────────────────────────────────────────────────────────
 const AdminProtectedRoute   = lazy(() => import('./routes/AdminProtectedRoute'));
@@ -30,6 +31,10 @@ const FeedPage              = lazy(() => import('./features/feed/components/Feed
 // ─── Profile ──────────────────────────────────────────────────────────────────
 const MyProfilePage         = lazy(() => import('./pages/profile/MyProfilePage'));
 const PublicProfilePage     = lazy(() => import('./pages/profile/PublicProfilePage'));
+const CareerAssistantPage   = lazy(() => import('./pages/profile/CareerAssistantPage'));
+
+// ─── Analytics ────────────────────────────────────────────────────────────────
+const CareerAnalyticsPage   = lazy(() => import('./pages/analytics/CareerAnalyticsPage'));
 
 // ─── Jobs ─────────────────────────────────────────────────────────────────────
 const JobListPage           = lazy(() => import('./pages/jobs/JobListPage'));
@@ -41,7 +46,7 @@ const AdminJobApprovalsPage = lazy(() => import('./pages/jobs/AdminJobApprovalsP
 
 // ─── Search & Recommendation ──────────────────────────────────────────────────
 const SearchPage            = lazy(() => import('./pages/search/SearchPage'));
-const RecommendedJobsPage   = lazy(() => import('./pages/recommendation/RecommendedJobsPage'));
+const CareerRecommendationCenter = lazy(() => import('./pages/recommendation/CareerRecommendationCenter'));
 
 // ─── Mentorship ───────────────────────────────────────────────────────────────
 const MentorListPage            = lazy(() => import('./pages/mentorship/MentorListPage'));
@@ -106,6 +111,7 @@ export default function App() {
           {/* Public */}
           <Route path="/login"          element={<LoginPage />} />
           <Route path="/register"       element={<RegisterPage />} />
+          <Route path="/verify-email"   element={<VerifyEmailPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account-status" element={<AccountStatusPage />} />
 
@@ -142,7 +148,11 @@ export default function App() {
 
               {/* Profile */}
               <Route path="/profile"              element={<MyProfilePage />} />
+              <Route path="/profile/career-assistant" element={<CareerAssistantPage />} />
               <Route path="/profile/:userId"      element={<PublicProfilePage />} />
+
+              {/* Analytics */}
+              <Route path="/analytics"            element={<CareerAnalyticsPage />} />
 
               {/* Search */}
               <Route path="/search"               element={<SearchPage />} />
@@ -192,7 +202,7 @@ export default function App() {
 
               {/* ── Role: student/alumni ── */}
               <Route element={<RoleRoute allowedRoles={['student','alumni']} />}>
-                <Route path="/recommendation"  element={<RecommendedJobsPage />} />
+                <Route path="/recommendation"  element={<CareerRecommendationCenter />} />
               </Route>
 
             </Route>

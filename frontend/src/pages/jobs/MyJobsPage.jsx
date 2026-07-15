@@ -32,7 +32,7 @@ const FunnelProgress = ({ jobId }) => {
 
   return (
     <div className="w-full mt-4">
-      <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+      <div className="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
         <span>Applied ({applied})</span>
         <span>Shortlist ({shortlisted})</span>
         <span>Final ({finalized})</span>
@@ -81,7 +81,7 @@ const RecruiterJobCard = ({ job, onAction }) => {
     >
       <div className="absolute top-0 right-0 p-3 sm:p-4">
         <div className="relative">
-          <button onClick={() => setMenuOpen(!menuOpen)} className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors">
+          <button onClick={() => setMenuOpen(!menuOpen)} className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors">
             <MoreVertical className="w-5 h-5" />
           </button>
           {menuOpen && (
@@ -98,13 +98,13 @@ const RecruiterJobCard = ({ job, onAction }) => {
 
       <div className="flex items-start gap-4 mb-4">
         <div className="w-12 h-12 rounded-xl border border-slate-200 bg-white p-2 shadow-sm flex items-center justify-center shrink-0">
-          <Briefcase className="w-6 h-6 text-slate-400" />
+          <Briefcase className="w-6 h-6 text-slate-500" />
         </div>
         <div className="pr-10 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">{job.title}</h3>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">{job.title}</h2>
             {job.metadata?.verifiedCompany && <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" title="Verified Company" />}
-            {job.metadata?.featured && <span className="bg-amber-100 text-amber-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Featured</span>}
+            {job.metadata?.featured && <span className="bg-amber-100 text-amber-700 text-[11px] font-bold px-1.5 py-0.5 rounded uppercase">Featured</span>}
           </div>
           <p className="text-xs sm:text-sm font-semibold text-slate-600 flex flex-wrap items-center gap-1.5">
             {job.company} <span className="text-slate-300">•</span> <MapPin className="w-3.5 h-3.5" /> {job.location || 'Remote'}
@@ -120,17 +120,17 @@ const RecruiterJobCard = ({ job, onAction }) => {
       )}
 
       <div className="flex flex-wrap gap-2 mb-5">
-        <span className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md border ${statusColorMap[job.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+        <span className={`px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-md border ${statusColorMap[job.status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
           {job.status} {job.isArchived && '(Archived)'}
         </span>
-        <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-1">
+        <span className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-md bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-1">
           <Tag className="w-3 h-3" /> {job.category?.replace('-', ' ')}
         </span>
-        <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
+        <span className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
           {job.employmentType}
         </span>
         {job.deadline && (
-           <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md bg-orange-50 text-orange-700 border border-orange-100 flex items-center gap-1">
+           <span className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-md bg-orange-50 text-orange-700 border border-orange-100 flex items-center gap-1">
              <Calendar className="w-3 h-3" /> Ends: {new Date(job.deadline).toLocaleDateString()}
            </span>
         )}
@@ -138,15 +138,15 @@ const RecruiterJobCard = ({ job, onAction }) => {
 
       <div className="grid grid-cols-3 gap-2 mb-4 p-3 bg-slate-50 border border-slate-100 rounded-xl">
          <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase">Applicants</p>
+            <p className="text-xs font-bold text-slate-500 uppercase">Applicants</p>
             <p className="text-base sm:text-lg font-black text-slate-900">{applicants}</p>
          </div>
          <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase">Views</p>
+            <p className="text-xs font-bold text-slate-500 uppercase">Views</p>
             <p className="text-base sm:text-lg font-black text-slate-900">{views}</p>
          </div>
          <div>
-            <p className="text-[10px] font-bold text-indigo-600 uppercase">Clicks</p>
+            <p className="text-xs font-bold text-indigo-600 uppercase">Clicks</p>
             <p className="text-base sm:text-lg font-black text-indigo-600">{clicks}</p>
          </div>
       </div>
@@ -239,7 +239,7 @@ export default function MyJobsPage() {
           ].map((stat, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-indigo-200 transition-colors">
               <div className="flex justify-between items-start mb-4">
-                <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight w-24 sm:w-auto">{stat.label}</p>
+                <p className="text-xs sm:text-xs font-bold text-slate-500 uppercase tracking-wider leading-tight w-24 sm:w-auto">{stat.label}</p>
                 <div className={`p-1.5 sm:p-2 rounded-lg ${stat.bg} shrink-0`}>
                    <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
                 </div>
@@ -257,13 +257,13 @@ export default function MyJobsPage() {
             {/* Search & Filter Bar */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input 
                   type="text" 
                   placeholder="Search your job titles or companies..." 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none shadow-sm transition-all"
+                  className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none shadow-sm transition-all"
                 />
               </div>
               <button className="px-5 py-3 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 shadow-sm flex items-center justify-center gap-2">
@@ -288,9 +288,9 @@ export default function MyJobsPage() {
             ) : filteredJobs.length === 0 ? (
               <div className="bg-white rounded-3xl p-8 sm:p-16 text-center border border-slate-200 shadow-sm mt-8">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-slate-100 shadow-inner">
-                  <FileText className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400" />
+                  <FileText className="w-8 h-8 sm:w-10 sm:h-10 text-slate-500" />
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-3">No jobs found</h3>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-3">No jobs found</h2>
                 <p className="text-sm sm:text-base text-slate-500 max-w-md mx-auto mb-8 font-medium">You haven't posted any jobs yet, or your search didn't match any postings.</p>
                 <Link to="/post-job" className="inline-flex items-center gap-2 px-6 sm:px-8 py-3 bg-[#111827] text-white font-bold rounded-xl shadow-lg hover:-translate-y-0.5 transition-transform text-sm sm:text-base">
                   <Plus className="w-5 h-5" /> Create Job Posting
@@ -317,7 +317,7 @@ export default function MyJobsPage() {
                   <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center">
                     <AlertCircle className="w-4 h-4 text-amber-500" />
                   </div>
-                  <h3 className="font-bold text-slate-900">Action Needed</h3>
+                  <h2 className="font-bold text-slate-900">Action Needed</h2>
                 </div>
                 <div className="space-y-3">
                   {jobs.filter(j => j.status === 'rejected').length > 0 && (
@@ -325,7 +325,7 @@ export default function MyJobsPage() {
                       <div className="w-2 h-2 rounded-full bg-red-500 mt-1.5 shrink-0" />
                       <div>
                         <p className="text-sm font-bold text-red-900">{jobs.filter(j => j.status === 'rejected').length} Job(s) Rejected</p>
-                        <p className="text-[10px] font-medium text-red-700 mt-0.5">Edit to resubmit for approval</p>
+                        <p className="text-xs font-medium text-red-700 mt-0.5">Edit to resubmit for approval</p>
                       </div>
                     </div>
                   )}
@@ -334,7 +334,7 @@ export default function MyJobsPage() {
                       <div className="w-2 h-2 rounded-full bg-orange-500 mt-1.5 shrink-0" />
                       <div>
                         <p className="text-sm font-bold text-orange-900">{jobs.filter(j => j.status === 'expired').length} Job(s) Expired</p>
-                        <p className="text-[10px] font-medium text-orange-700 mt-0.5">Extend deadline to keep active</p>
+                        <p className="text-xs font-medium text-orange-700 mt-0.5">Extend deadline to keep active</p>
                       </div>
                     </div>
                   )}
@@ -342,7 +342,7 @@ export default function MyJobsPage() {
                     <div className="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
                     <div>
                       <p className="text-sm font-bold text-slate-900">Review new applicants</p>
-                      <p className="text-[10px] font-medium text-slate-500 mt-0.5">Check your active job postings</p>
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">Check your active job postings</p>
                     </div>
                   </div>
                 </div>
@@ -350,8 +350,8 @@ export default function MyJobsPage() {
 
               <div className="bg-gradient-to-br from-[#111827] to-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg relative overflow-hidden group hover:shadow-xl transition-shadow">
                 <div className="absolute top-0 right-0 p-4"><Zap className="w-5 h-5 text-amber-400 group-hover:scale-110 transition-transform" /></div>
-                <h3 className="font-bold text-white mb-2">AI Hiring Assistant</h3>
-                <p className="text-sm text-slate-400 font-medium mb-6">Jobs with detailed descriptions receive 40% more qualified applicants.</p>
+                <h2 className="font-bold text-white mb-2">AI Hiring Assistant</h2>
+                <p className="text-sm text-slate-500 font-medium mb-6">Jobs with detailed descriptions receive 40% more qualified applicants.</p>
                 <Link to="/post-job" className="block w-full py-2.5 bg-white text-slate-900 text-center font-bold rounded-xl hover:bg-slate-50 transition-colors text-sm shadow-sm">
                   Optimize Listings
                 </Link>
@@ -368,8 +368,8 @@ export default function MyJobsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 flex items-center gap-2"><Unlock className="w-5 h-5 text-emerald-500" /> Reopen Job</h3>
-              <button onClick={() => setReopenFor(null)} className="text-slate-400 hover:bg-slate-100 p-1.5 rounded-lg transition-colors"><XCircle className="w-5 h-5" /></button>
+              <h2 className="font-bold text-slate-900 flex items-center gap-2"><Unlock className="w-5 h-5 text-emerald-500" /> Reopen Job</h2>
+              <button onClick={() => setReopenFor(null)} className="text-slate-500 hover:bg-slate-100 p-1.5 rounded-lg transition-colors"><XCircle className="w-5 h-5" /></button>
             </div>
             <div className="p-6">
               <p className="text-sm text-slate-600 mb-4">You are about to reopen this job posting. Optionally, set a new deadline.</p>

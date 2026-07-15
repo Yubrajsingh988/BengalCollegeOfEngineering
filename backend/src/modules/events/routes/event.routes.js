@@ -20,7 +20,7 @@ const router = express.Router();
 
 const authMiddleware = require("../../../shared/middlewares/auth.middleware");
 const { allowRoles } = require("../../../shared/middlewares/roleMiddleware");
-const { eventActionLimiter } = require("../../../shared/security/rateLimiters");
+const { eventActionLimiter, aiLimiter } = require("../../../shared/security/rateLimiters");
 
 const {
   validateCreateEvent,
@@ -53,7 +53,8 @@ const {
   getApprovedEventsController,
   getPendingEventsController,
   getMyEventsController,
-  getEventByIdController
+  getEventByIdController,
+  getAIRecommendedEventsController // NEW (AI Phase 5)
 } = require("../controllers/event.controller");
 
 const {
@@ -90,6 +91,11 @@ const {
   getMyCertificatesController,
   getCertificateForEventController
 } = require("../controllers/eventCertificate.controller");
+
+const limitWhenAIRequested = (queryKey) => (req, res, next) => {
+  if (req.query?.[queryKey] === "true") return aiLimiter(req, res, next);
+  return next();
+};
 
 // ── Reads (public-to-authenticated, ordered before "/:eventId" so
 //    these literal segments never get swallowed as an :eventId param) ──
@@ -136,6 +142,9 @@ router.get(
   validateListCertificatesQuery,
   getMyCertificatesController
 );
+
+// NEW (AI Phase 5) — must be above the catch-all /:eventId GET.
+router.get("/ai-recommend", authMiddleware, aiLimiter, getAIRecommendedEventsController);
 
 // ── Writes ─────────────────────────────────────────────────────────────
 
@@ -319,6 +328,6 @@ router.get(
 // too, since Express matches the more specific "/:eventId/feedback"
 // pattern before falling through to plain "/:eventId" for a request
 // that actually has a second path segment.
-router.get("/:eventId", authMiddleware, getEventByIdController);
+router.get("/:eventId", authMiddleware, limitWhenAIRequested("recommend"), getEventByIdController);
 
 module.exports = router;

@@ -12,7 +12,7 @@ import { ResourceUploadForm } from "./components/resource/ResourceUploadForm";
 
 // For demo purposes and until all pages are built, we'll route to placeholders or the components we have.
 const PlaceholderPage = ({ title }) => (
-  <div className="flex items-center justify-center h-64 text-slate-400">
+  <div className="flex items-center justify-center h-64 text-slate-500">
     <h2 className="text-2xl font-bold">{title} Page - Coming Soon</h2>
   </div>
 );

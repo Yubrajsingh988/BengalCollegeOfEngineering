@@ -4,6 +4,7 @@ import axiosClient from "./axiosClient";
 // ── Discovery ─────────────────────────────────────────────────────────────
 export const listPublicCommunities = (params) => axiosClient.get("/communities", { params });
 export const searchCommunities = (params) => axiosClient.get("/communities/search", { params });
+export const getAIRecommendedCommunities = (params) => axiosClient.get("/communities/ai-recommend", { params });
 
 // ── Community CRUD ────────────────────────────────────────────────────────
 export const createCommunity = (data) => axiosClient.post("/communities", data);

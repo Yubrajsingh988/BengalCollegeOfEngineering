@@ -41,13 +41,34 @@ const eventRoutes = require("../modules/events/routes/event.routes");
 // all three must already be registered/available above it, same
 // "most-dependent module mounts last" ordering Events already follows.
 const learningRoutes = require("../modules/learning/routes/learning.routes");
-// Admin — mounted LAST of all, after Learning. It is the platform control
-// layer that orchestrates every module above it (Users, Jobs, Events,
-// Learning, Mentorship) through their existing service functions, so all
-// of them must already be registered/available before this. Admin owns
-// no business data of its own — same "most-dependent module mounts last"
-// ordering Learning already follows, taken to its logical conclusion.
+// Admin — mounted LAST of all core domains, after Learning. It is the
+// platform control layer that orchestrates every module above it
+// (Users, Jobs, Events, Learning, Mentorship) through their existing
+// service functions, so all of them must already be registered/available
+// before this. Admin owns no business data of its own — same
+// "most-dependent module mounts last" ordering Learning already follows,
+// taken to its logical conclusion.
 const adminRoutes = require("../modules/admin/routes/admin.routes");
+// Analytics — mounted after Admin, before AI. Platform observability
+// layer: notification.listener.js's analytics.track() hook already
+// records events regardless of route mount order (that wiring is
+// require-time, not route-time), but /analytics/me and
+// /analytics/admin/trends read from UserStatistics/AnalyticsEvent, which
+// only have data once every business module above has been emitting
+// into notify() — so it's placed after all of them, same reasoning as
+// Admin. Mounted before AI because AI's career_insight agent depends on
+// analytics/ai/userStatisticsContextProvider (registered in bootstrap.js
+// as a side effect, not via this file), so keeping Analytics above AI
+// in read-order matches that dependency direction even though it isn't
+// a hard route-mount requirement.
+const analyticsRoutes = require("../modules/analytics/routes/analytics.routes");
+// AI — mounted after Admin and Analytics. Cross-cutting orchestration
+// layer: other modules register context providers INTO it (via
+// providerRegistry), so it has no hard dependency on any single module's
+// routes being registered first, but is placed last to keep the file's
+// read-order matching "core domains first, platform/cross-cutting layers
+// last".
+const aiRoutes = require("../modules/ai/routes/ai.routes");
 
 // ─────────────────────────────────────────
 // Register All API Routes
@@ -104,8 +125,20 @@ const registerRoutes = (app) => {
 
   // Admin (Platform Control Layer — orchestrates Users/Jobs/Events/
   // Learning/Mentorship via their existing services; owns no business
-  // data directly. Mounted last since it depends on every module above.)
+  // data directly. Mounted last of the core domains since it depends on
+  // every module above.)
   apiRouter.use("/admin", adminRoutes);
+
+  // Analytics (Platform observability layer — /me for a student's own
+  // Career Score, /admin/trends for platform-wide time-series. Reads
+  // AnalyticsEvent/UserStatistics, which are populated by the
+  // notify()-hooked analytics.track() calls across every module above.)
+  apiRouter.use("/analytics", analyticsRoutes);
+
+  // AI (Cross-cutting orchestration layer — modules register their own
+  // context providers into it; no module route above depends on this
+  // being mounted, and this depends on no module route being mounted.)
+  apiRouter.use("/ai", aiRoutes);
 
   // Mount API
   app.use(

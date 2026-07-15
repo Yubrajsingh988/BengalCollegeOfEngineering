@@ -42,7 +42,7 @@ function ConnectionCard({ conn, index, onMessage, onRemove, isMessaging, isRemov
             <Avatar src={person.avatar} name={displayName} size="xl" className="rounded-xl border border-slate-100" />
             <div className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-[#16A34A] border-2 border-white rounded-full" title="Online" />
           </div>
-          <button aria-label="More options" className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors mt-12">
+          <button aria-label="More options" className="p-1.5 text-slate-500 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors mt-12">
             <MoreHorizontal className="w-5 h-5" />
           </button>
         </div>
@@ -58,16 +58,16 @@ function ConnectionCard({ conn, index, onMessage, onRemove, isMessaging, isRemov
           <p className="text-sm text-slate-500 mb-2 truncate">@{person.username}</p>
 
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] bg-[#635BFF]/10 text-[#635BFF] border border-[#635BFF]/15">
+            <span className="px-2 py-1 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-[#635BFF]/10 text-[#635BFF] border border-[#635BFF]/15">
               {ROLE_LABELS[person.role] || person.role || 'Network'}
             </span>
             {person.isMentor && (
-              <span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="px-2 py-1 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-amber-50 text-amber-700 border border-amber-200">
                 Mentor
               </span>
             )}
             {person.company && (
-              <span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] bg-slate-50 text-slate-600 border border-slate-200 truncate max-w-[160px]">
+              <span className="px-2 py-1 rounded-full text-xs font-bold uppercase tracking-[0.18em] bg-slate-50 text-slate-600 border border-slate-200 truncate max-w-[160px]">
                 {person.company}
               </span>
             )}
@@ -87,7 +87,7 @@ function ConnectionCard({ conn, index, onMessage, onRemove, isMessaging, isRemov
           {networkingScore !== null && (
             <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100 mb-4">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Networking Score</span>
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Networking Score</span>
                 <span className="text-xs font-bold text-[#15803D]">{networkingScore}%</span>
               </div>
               <p className="text-xs text-slate-500 truncate">Shared Interests: {commonInterests.join(', ')}</p>
@@ -210,7 +210,7 @@ export default function MyConnectionsPage() {
               )}
 
               <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Search connections..."
@@ -219,7 +219,7 @@ export default function MyConnectionsPage() {
                   className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-[#635BFF]/20 focus:border-[#635BFF] transition-all shadow-sm outline-none"
                 />
                 {search && (
-                  <button aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                  <button aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 transition-colors">
                     <X className="w-4 h-4" />
                   </button>
                 )}
@@ -259,7 +259,7 @@ export default function MyConnectionsPage() {
                 <div className="w-24 h-24 bg-gradient-to-br from-[#635BFF]/10 to-[#8B5CF6]/10 rounded-full flex items-center justify-center mx-auto mb-6">
                   <UserPlus className="w-10 h-10 text-[#635BFF]" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-3">Grow Your Network</h3>
+                <h2 className="text-2xl font-bold text-slate-900 mb-3">Grow Your Network</h2>
                 <p className="text-slate-500 mb-8 max-w-md mx-auto">
                   Your network is completely empty. Start connecting with alumni, mentors, and peers to uncover hidden opportunities.
                 </p>
@@ -296,7 +296,7 @@ export default function MyConnectionsPage() {
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#16A34A] to-[#10B981] flex items-center justify-center text-white">
                   <Activity className="w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-slate-900">Networking Insights</h3>
+                <h2 className="font-bold text-slate-900">Networking Insights</h2>
               </div>
               
               <div className="space-y-6">

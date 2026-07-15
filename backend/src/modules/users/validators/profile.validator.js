@@ -36,6 +36,7 @@ const updateProfileSchema = Joi.object({
   passoutYear: Joi.number().integer().min(1990).max(2040).optional(),
   currentCompany: Joi.string().trim().max(150).allow("").optional(),
   currentRole: Joi.string().trim().max(150).allow("").optional(),
+  careerGoal: Joi.string().trim().max(150).allow("").optional(),
   location: Joi.string().trim().max(150).allow("").optional(),
   interests: Joi.array().items(Joi.string().trim().lowercase().max(80)).max(30).optional(),
   searchableSkills: Joi.array().items(Joi.string().trim().lowercase().max(100)).max(50).optional(),

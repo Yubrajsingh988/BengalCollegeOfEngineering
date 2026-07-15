@@ -1,6 +1,7 @@
 // backend/src/core/app.js
 const express=require("express");
 const cors=require("cors");
+const cookieParser=require("cookie-parser");
 const helmet=require("helmet");
 const compression=require("compression");
 const morgan=require("morgan");
@@ -25,6 +26,7 @@ app.use(express.urlencoded({
 extended:true,
 limit:appConfig.limits.urlencoded
 }));
+app.use(cookieParser());
 if(appConfig.logging.enabled){
 app.use(morgan(appConfig.logging.format));
 }

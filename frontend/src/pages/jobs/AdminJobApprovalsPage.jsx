@@ -44,7 +44,7 @@ export default function AdminJobApprovalsPage() {
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold text-slate-100">Pending Job Approvals</h1>
-          <p className="text-slate-400 text-sm">{jobs.length} job{jobs.length !== 1 ? 's' : ''} awaiting review</p>
+          <p className="text-slate-500 text-sm">{jobs.length} job{jobs.length !== 1 ? 's' : ''} awaiting review</p>
         </div>
       </div>
 
@@ -53,7 +53,7 @@ export default function AdminJobApprovalsPage() {
       ) : jobs.length === 0 ? (
         <div className="glass-card p-16 text-center">
           <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto mb-4" />
-          <h3 className="text-slate-300 font-semibold">All clear!</h3>
+          <h2 className="text-slate-300 font-semibold">All clear!</h2>
           <p className="text-slate-500 text-sm">No pending jobs to review.</p>
         </div>
       ) : (
@@ -62,8 +62,8 @@ export default function AdminJobApprovalsPage() {
             <div key={job._id} className="glass-card p-5 border-l-2 border-amber-500/50">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-slate-100 text-base">{job.title}</h3>
-                  <div className="flex items-center gap-2 text-slate-400 text-sm mt-0.5">
+                  <h2 className="font-semibold text-slate-100 text-base">{job.title}</h2>
+                  <div className="flex items-center gap-2 text-slate-500 text-sm mt-0.5">
                     <Building2 className="w-3.5 h-3.5" /> {job.company}
                   </div>
                   <div className="flex flex-wrap gap-2 mt-2 text-xs text-slate-500">
@@ -73,7 +73,7 @@ export default function AdminJobApprovalsPage() {
                     <span>•</span>
                     <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {job.requiredSkills?.length} skills required</span>
                   </div>
-                  <p className="text-slate-400 text-xs mt-2 line-clamp-2">{job.description}</p>
+                  <p className="text-slate-500 text-xs mt-2 line-clamp-2">{job.description}</p>
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0">

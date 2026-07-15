@@ -12,7 +12,7 @@ export default function ProtectedLayout() {
   const isChat = location.pathname.startsWith('/chat');
 
   return (
-    <div className="flex h-screen overflow-hidden bg-transparent">
+    <div className="flex h-[100dvh] overflow-hidden bg-transparent w-full">
       {/* Sidebar - fixed on mobile, static on desktop */}
       <Sidebar collapsed={!sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
@@ -20,14 +20,10 @@ export default function ProtectedLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         <Navbar onMenuToggle={() => setSidebarOpen((o) => !o)} />
 
-        <main className={`flex-1 overflow-y-auto overflow-x-hidden ${isChat ? 'p-0' : 'px-3 pb-3 md:px-5 md:pb-5 lg:px-6 lg:pb-6'}`}>
-          <div className={`${isChat ? 'h-full w-full' : 'pt-3 md:pt-5 max-w-[1500px] mx-auto w-full animate-fade-in min-h-full'}`}>
-            <ErrorBoundary>
-              <div className={isChat ? 'h-full w-full' : 'page-shell min-h-[calc(100vh-120px)] p-4 md:p-6 lg:p-7'}>
-                <Outlet />
-              </div>
-            </ErrorBoundary>
-          </div>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden relative w-full h-full bg-transparent animate-fade-in">
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

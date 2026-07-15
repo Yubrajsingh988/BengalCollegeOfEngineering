@@ -43,7 +43,7 @@ const CommentSection = ({ postId }) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-500">
         <MessageSquare className="w-4 h-4" />
         Discussion
       </div>
@@ -78,7 +78,7 @@ const CommentSection = ({ postId }) => {
             <p className="text-sm text-slate-500 text-center py-4">No comments yet. Be the first to comment!</p>
           )}
           <div ref={loaderRef} className="flex justify-center py-2 h-10">
-            {isFetchingNextPage && <Loader2 className="w-5 h-5 animate-spin text-slate-400" />}
+            {isFetchingNextPage && <Loader2 className="w-5 h-5 animate-spin text-slate-500" />}
           </div>
         </div>
       )}

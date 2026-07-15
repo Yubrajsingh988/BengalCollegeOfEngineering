@@ -112,17 +112,17 @@ export default function SearchUserCard({ user }) {
               {fullName || username}
             </Link>
             {role && (
-              <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border ${getRoleBadgeColor(role)}`}>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border ${getRoleBadgeColor(role)}`}>
                 {ROLE_LABELS?.[role] || role}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] border ${isMentor ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+            <span className={`px-2 py-1 rounded-full text-xs font-bold uppercase tracking-[0.18em] border ${isMentor ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
               {getIdentityLabel()}
             </span>
             {connectionStatus === 'connected' && (
-              <span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] border bg-emerald-50 text-emerald-700 border-emerald-200">
+              <span className="px-2 py-1 rounded-full text-xs font-bold uppercase tracking-[0.18em] border bg-emerald-50 text-emerald-700 border-emerald-200">
                 Connected
               </span>
             )}
@@ -149,12 +149,12 @@ export default function SearchUserCard({ user }) {
         {mergedSkills?.length > 0 ? (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {mergedSkills.slice(0, 4).map(skill => (
-              <span key={skill} className="px-2 py-1 bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold rounded-lg truncate max-w-[120px]">
+              <span key={skill} className="px-2 py-1 bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold rounded-lg truncate max-w-[120px]">
                 {skill}
               </span>
             ))}
             {mergedSkills.length > 4 && (
-              <span className="px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-lg">
+              <span className="px-2 py-1 bg-slate-100 text-slate-500 text-xs font-bold rounded-lg">
                 +{mergedSkills.length - 4}
               </span>
             )}

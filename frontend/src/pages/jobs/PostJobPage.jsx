@@ -20,7 +20,7 @@ const STEPS = [
 // Custom Floating Input
 const FloatingInput = ({ label, icon: Icon, error, ...props }) => (
   <div className="relative group">
-    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#635BFF] transition-colors">
+    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-[#635BFF] transition-colors">
       {Icon && <Icon className="w-5 h-5" />}
     </div>
     <input 
@@ -50,10 +50,10 @@ const CustomDateTimePicker = ({ value, onChange }) => {
         className="w-full bg-slate-50 border border-slate-200 hover:border-[#635BFF]/50 rounded-2xl px-4 py-3 flex items-center justify-between cursor-pointer transition-colors shadow-sm"
       >
         <div className="flex items-center gap-3 text-slate-700">
-          <CalendarIcon className="w-5 h-5 text-slate-400" />
+          <CalendarIcon className="w-5 h-5 text-slate-500" />
           <span className="text-sm font-bold">{value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Select Application Deadline'}</span>
         </div>
-        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </div>
 
       <AnimatePresence>
@@ -70,7 +70,7 @@ const CustomDateTimePicker = ({ value, onChange }) => {
               </div>
             </div>
             <div className="p-4">
-              <div className="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-bold text-slate-400">
+              <div className="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-bold text-slate-500">
                 {days.map(d => <div key={d}>{d}</div>)}
               </div>
               <div className="grid grid-cols-7 gap-1 text-center text-sm font-medium">
@@ -236,8 +236,8 @@ export default function PostJobPage() {
               {STEPS.map((step, idx) => (
                 <div key={step.id} className="flex-1 relative">
                   <div className={`h-1.5 w-full rounded-full mb-3 transition-colors duration-500 ${activeStep >= idx ? 'bg-[#635BFF]' : 'bg-slate-200'}`} />
-                  <h3 className={`text-sm font-black transition-colors ${activeStep >= idx ? 'text-slate-900' : 'text-slate-400'}`}>{step.label}</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider hidden sm:block mt-0.5">{step.subtitle}</p>
+                  <h2 className={`text-sm font-black transition-colors ${activeStep >= idx ? 'text-slate-900' : 'text-slate-500'}`}>{step.label}</h2>
+                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider hidden sm:block mt-0.5">{step.subtitle}</p>
                 </div>
               ))}
             </div>
@@ -266,12 +266,12 @@ export default function PostJobPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <FloatingInput label="Location (or Remote) *" icon={MapPin} {...register('location', { required: 'Required' })} error={errors.location} />
                         <div className="relative group">
-                          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400"><Clock className="w-5 h-5" /></div>
+                          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500"><Clock className="w-5 h-5" /></div>
                           <select {...register('jobType')} className="peer w-full bg-slate-50 border border-slate-200 focus:border-[#635BFF] focus:ring-[#635BFF]/20 rounded-2xl pl-11 pr-4 pt-6 pb-2 text-sm text-slate-900 font-bold appearance-none outline-none transition-all cursor-pointer">
                             <option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option>
                           </select>
                           <label className="absolute text-sm font-bold text-slate-500 transform -translate-y-3 scale-[0.85] top-4 left-11 z-10 origin-[0]">Job Type</label>
-                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                         </div>
                       </div>
 
@@ -300,7 +300,7 @@ export default function PostJobPage() {
                             <option>Entry Level</option><option>Mid Level (2-4 years)</option><option>Senior (5+ years)</option><option>Lead / Staff</option>
                           </select>
                           <label className="absolute text-sm font-bold text-slate-500 transform -translate-y-3 scale-[0.85] top-4 left-4 z-10 origin-[0]">Experience Level</label>
-                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                       </div>
 
                       <div className="space-y-3">
@@ -352,15 +352,15 @@ export default function PostJobPage() {
 
                       <div className="bg-slate-900 rounded-2xl p-6 mt-8 relative overflow-hidden text-white border border-slate-800 shadow-xl">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-[#635BFF]/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                        <h3 className="text-lg font-black flex items-center gap-2 mb-2"><Zap className="w-5 h-5 text-amber-400" /> Ready for Liftoff</h3>
-                        <p className="text-sm text-slate-400 font-medium mb-4">Your job is beautifully formatted and optimized for search. It will be instantly visible to over 4,500 active candidates.</p>
+                        <h2 className="text-lg font-black flex items-center gap-2 mb-2"><Zap className="w-5 h-5 text-amber-400" /> Ready for Liftoff</h2>
+                        <p className="text-sm text-slate-500 font-medium mb-4">Your job is beautifully formatted and optimized for search. It will be instantly visible to over 4,500 active candidates.</p>
                         <div className="flex gap-4">
                            <div className="bg-white/10 px-4 py-2 rounded-xl border border-white/5">
-                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SEO Score</p>
+                             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">SEO Score</p>
                              <p className="text-lg font-black text-emerald-400">98/100</p>
                            </div>
                            <div className="bg-white/10 px-4 py-2 rounded-xl border border-white/5">
-                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Readability</p>
+                             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Readability</p>
                              <p className="text-lg font-black text-blue-400">Excellent</p>
                            </div>
                         </div>
@@ -393,9 +393,9 @@ export default function PostJobPage() {
           <div className="hidden lg:block w-[420px] shrink-0">
             <div className="sticky top-24">
               <div className="flex items-center justify-between mb-4">
-                 <h3 className="text-sm font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                 <h2 className="text-sm font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
                    <Eye className="w-4 h-4" /> Live Preview
-                 </h3>
+                 </h2>
                  <span className="flex h-2 w-2 relative">
                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -441,7 +441,7 @@ export default function PostJobPage() {
                      )}
                    </div>
                    
-                   <button disabled className="mt-10 w-full py-4 bg-slate-100 text-slate-400 font-black rounded-2xl cursor-not-allowed text-sm uppercase tracking-wide border border-slate-200">
+                   <button disabled className="mt-10 w-full py-4 bg-slate-100 text-slate-500 font-black rounded-2xl cursor-not-allowed text-sm uppercase tracking-wide border border-slate-200">
                      Apply for this role
                    </button>
                  </div>

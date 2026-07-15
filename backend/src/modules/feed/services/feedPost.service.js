@@ -29,7 +29,7 @@ const { injectCommunityPosts } = require("./feedCommunityInjector");
 const { injectLearningResources } = require("./feedLearningInjector");
 const { injectUpcomingEvents } = require("./feedEventInjector");
 const { react } = require("./feedReaction.service");
-const { assertContentAllowed, inspectContent } = require("./feedModeration.service");
+const { inspectContent, inspectContentWithAI } = require("./feedModeration.service");
 const { canViewPost, filterVisiblePosts } = require("./feedAccess.service");
 const { notify } = require("../../notification/listeners/notification.listener");
 const { NOTIFICATION_EVENTS: N_EVENTS } = require("../../notification/constants/notification.constants");
@@ -74,7 +74,7 @@ const createPost = async (userId, userRole, { type, content, attachments = [], t
     throw ApiError.badRequest(`Cannot mention more than ${LIMITS.MENTIONS_MAX_PER_POST} users`);
   }
 
-  const moderation = assertContentAllowed(content || "", "post");
+  const moderation = await inspectContentWithAI(content || "", userId);
 
   let validMentionIds = [];
   if (mentions.length) {
@@ -117,7 +117,7 @@ const editPost = async (userId, postId, { content, attachments, tags }) => {
   if (!post) throw ApiError.notFound("Post not found");
 
   if (content !== undefined) {
-    const moderation = assertContentAllowed(content, "post");
+    const moderation = await inspectContentWithAI(content, userId);
     post.content = content;
     post.moderationStatus = moderation.status;
     post.moderationReasons = moderation.reasons;

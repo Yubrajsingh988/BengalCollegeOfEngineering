@@ -106,16 +106,16 @@ const NotifCard = ({ notif, onMarkRead, onArchive, onDelete, onNavigate, now }) 
           <p className={`text-[15px] font-black text-slate-900 leading-snug tracking-tight ${isUnread ? 'text-indigo-950' : ''}`}>
             {notif.title}
           </p>
-          <span className="text-[10px] text-slate-400 font-bold shrink-0 mt-0.5 bg-slate-100/50 px-2 py-0.5 rounded-full">{timeAgo(notif.createdAt, now)}</span>
+          <span className="text-xs text-slate-500 font-bold shrink-0 mt-0.5 bg-slate-100/50 px-2 py-0.5 rounded-full">{timeAgo(notif.createdAt, now)}</span>
         </div>
         <p className="text-[13px] text-slate-500 font-medium mt-1 leading-relaxed">{notif.body}</p>
         
         <div className="flex items-center gap-2 mt-3">
-          <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-sm ${style.bg} ${style.icon}`}>
+          <span className={`text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-sm ${style.bg} ${style.icon}`}>
             {notif.category}
           </span>
           {notif.priority === 'critical' && (
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 shadow-sm flex items-center gap-1">
+            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 shadow-sm flex items-center gap-1">
               <AlertCircle className="w-3 h-3" /> Critical
             </span>
           )}
@@ -127,7 +127,7 @@ const NotifCard = ({ notif, onMarkRead, onArchive, onDelete, onNavigate, now }) 
         {isUnread && (
           <button
             onClick={(e) => { e.stopPropagation(); onMarkRead(notif._id); }}
-            className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all shadow-sm border border-transparent hover:border-emerald-100 hover:scale-105"
+            className="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all shadow-sm border border-transparent hover:border-emerald-100 hover:scale-105"
             title="Mark as read"
           >
             <Check className="w-4 h-4" />
@@ -135,14 +135,14 @@ const NotifCard = ({ notif, onMarkRead, onArchive, onDelete, onNavigate, now }) 
         )}
         <button
           onClick={(e) => { e.stopPropagation(); onArchive(notif._id); }}
-          className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all shadow-sm border border-transparent hover:border-amber-100 hover:scale-105"
+          className="p-2 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all shadow-sm border border-transparent hover:border-amber-100 hover:scale-105"
           title="Archive"
         >
           <Archive className="w-4 h-4" />
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); onDelete(notif._id); }}
-          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all shadow-sm border border-transparent hover:border-red-100 hover:scale-105"
+          className="p-2 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all shadow-sm border border-transparent hover:border-red-100 hover:scale-105"
           title="Delete"
         >
           <Trash2 className="w-4 h-4" />
@@ -320,7 +320,7 @@ export default function NotificationsPage() {
               <div className="w-20 h-20 bg-slate-50 border border-slate-100 rounded-3xl flex items-center justify-center mb-5">
                 <Inbox className="w-10 h-10 text-slate-300" />
               </div>
-              <h3 className="text-xl font-black text-slate-900 mb-2">No notifications</h3>
+              <h2 className="text-xl font-black text-slate-900 mb-2">No notifications</h2>
               <p className="text-sm text-slate-500 font-medium max-w-xs">
                 {activeCategory
                   ? `No ${activeCategory.toLowerCase()} notifications yet.`
@@ -348,7 +348,7 @@ export default function NotificationsPage() {
 
         {/* Pagination note */}
         {notifications.length >= 30 && (
-          <p className="text-center text-xs text-slate-400 font-medium mt-4">
+          <p className="text-center text-xs text-slate-500 font-medium mt-4">
             Showing latest 30 - older notifications auto-expire after 60-180 days
           </p>
         )}

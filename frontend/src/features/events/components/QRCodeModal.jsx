@@ -36,8 +36,8 @@ export default function QRCodeModal({ isOpen, onClose, eventId, eventTitle }) {
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
       <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-xl animate-in fade-in zoom-in duration-200">
         <div className="flex justify-between items-center p-4 border-b border-slate-100">
-          <h3 className="font-bold text-slate-800">Your Check-in QR Code</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
+          <h2 className="font-bold text-slate-800">Your Check-in QR Code</h2>
+          <button onClick={onClose} className="text-slate-500 hover:text-slate-600 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -58,7 +58,7 @@ export default function QRCodeModal({ isOpen, onClose, eventId, eventTitle }) {
                 fgColor="#0f172a" 
               />
             ) : (
-              <p className="text-slate-400 text-sm">Failed to load QR</p>
+              <p className="text-slate-500 text-sm">Failed to load QR</p>
             )}
           </div>
           

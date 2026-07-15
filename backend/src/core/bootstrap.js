@@ -1,15 +1,4 @@
 // backend/src/core/bootstrap.js
-//
-// UPDATED (this pass): registers scheduleEventLifecycleCron() alongside
-// scheduleJobExpiryCron() and scheduleMentorSessionCron() — same boot
-// sequence position, same fire-and-forget-but-logged philosophy. Events
-// won't auto-transition to live/completed/archived until the next
-// restart or manual intervention if this fails to register, but it
-// never crashes the server.
-//
-// (kept from earlier pass) registers scheduleMentorSessionCron()
-// alongside the existing scheduleJobExpiryCron() — same reasoning.
-
 const cron = require("node-cron");
 const createApp = require("./app");
 const { connectDB } = require("../../config/database");
@@ -18,7 +7,49 @@ const logger = require("../shared/logger/logger");
 const cloudinary = require("../shared/media/cloudinary.config");
 const { expireOverdueJobs } = require("../modules/jobs/services/job.service");
 const { scheduleMentorSessionCron } = require("./scheduleMentorSessionCron");
-const { scheduleEventLifecycleCron } = require("./scheduleEventLifecycleCron"); // NEW
+const { scheduleEventLifecycleCron } = require("./scheduleEventLifecycleCron");
+// NEW — Analytics nightly aggregation cron (Career Score + UserStatistics recompute).
+const { scheduleAnalyticsAggregationCron } = require("../modules/analytics/jobs/nightlyAggregation.cron");
+// Fix 3: register the weekly recommendation weight-review cron that was
+// built but never wired up. Reporting runs unconditionally (weekly, safe);
+// auto-tune only activates when RECOMMENDATION_AUTO_TUNE_ENABLED=true.
+const { scheduleRecommendationWeightReviewCron } = require("../modules/recommendation/domains/job/recommendationWeightReview.cron");
+
+// ─── AI context providers & fallbacks — self-registering side-effect
+// imports (each file calls registerContextProvider()/registerFallback()
+// internally on require). MUST load before any /ai route can be hit,
+// otherwise buildContext() silently returns {} for these keys and every
+// AI agent runs with an empty context. Confirmed missing from this file
+// as of the current upload — this was the actual cause of the generic
+// fallback message during testing, not a Python-side issue.
+
+// Phase 3 — profile / resume
+require("../modules/users/ai/profileContextProvider");
+require("../modules/users/ai/resumeContextProvider");
+require("../modules/users/ai/resumeFallback");
+
+// Phase 4 — job match / learning path / mentor ranking
+require("../modules/jobs/ai/jobContextProvider");
+require("../modules/jobs/ai/jobFallback");
+require("../modules/learning/ai/learningContextProvider");
+require("../modules/learning/ai/learningFallback");
+require("../modules/mentorship/ai/mentorContextProvider");
+require("../modules/mentorship/ai/mentorFallback");
+
+// Phase 5 — events / communities / feed spam-check
+require("../modules/events/ai/eventContextProvider");
+require("../modules/events/ai/eventFallback");
+require("../modules/communities/ai/communityContextProvider");
+require("../modules/communities/ai/communityFallback");
+require("../modules/feed/ai/feedSpamContextProvider");
+require("../modules/feed/ai/feedSpamFallback");
+
+// Analytics — career_insight agent's context provider + fallback. Same
+// self-registering pattern and same "must load before /ai routes" rule
+// as every provider above — this was the exact gap flagged in the
+// previous audit (files existed, this require did not).
+require("../modules/analytics/ai/userStatisticsContextProvider");
+require("../modules/analytics/ai/careerInsightFallback");
 
 const validateStartup = () => {
   logger.success("Environment Loaded");
@@ -28,9 +59,6 @@ const validateStartup = () => {
   logger.success("Global Error Handler Registered");
 };
 
-// Runs once immediately at boot (so overdue jobs don't sit expired-but-
-// marked-approved for up to an hour after a deploy/restart), then every
-// hour on the hour after that.
 const scheduleJobExpiryCron = () => {
   const runExpiry = async () => {
     try {
@@ -40,19 +68,15 @@ const scheduleJobExpiryCron = () => {
         modifiedCount: result?.data?.modifiedCount ?? 0
       });
     } catch (error) {
-      // A failed cron tick should never crash the process — log and
-      // let the next scheduled run try again.
       logger.error("Job expiry cron failed", { module: "Jobs", error: error.message });
     }
   };
 
-  cron.schedule("0 * * * *", runExpiry); // every hour, on the hour
-  runExpiry(); // also run once immediately at startup
+  cron.schedule("0 * * * *", runExpiry);
+  runExpiry();
   logger.success("Job Expiry Cron Scheduled");
 };
 
-// Fire-and-forget — a failed Cloudinary ping is a warning, not a
-// startup blocker, since most routes don't depend on media upload.
 const checkCloudinaryConnection = () => {
   cloudinary
     .verifyConnection()
@@ -67,9 +91,6 @@ const checkCloudinaryConnection = () => {
       }
     })
     .catch(() => {
-      // verifyConnection() already catches its own errors internally
-      // and resolves with { connected: false }; this catch only guards
-      // against something unexpected (e.g. the function itself missing).
       logger.warn("Cloudinary health check could not be run", { module: "Media" });
     });
 };
@@ -88,7 +109,9 @@ const bootstrap = async () => {
 
     scheduleJobExpiryCron();
     scheduleMentorSessionCron();
-    scheduleEventLifecycleCron(); // NEW
+    scheduleEventLifecycleCron();
+    scheduleAnalyticsAggregationCron(); // NEW
+    scheduleRecommendationWeightReviewCron(); // Fix 3: weekly insights + opt-in auto-tune
     checkCloudinaryConnection();
 
     logger.success(`${appConfig.name} Bootstrap Completed`);

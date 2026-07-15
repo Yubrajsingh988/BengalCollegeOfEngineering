@@ -1,12 +1,22 @@
 // backend/src/modules/recommendation/services/matchScore.service.js
+//
+// ⚠️  DEPRECATED — do NOT add new imports of this file.
+//
+// The active consumer (feedRecommendationInjector.js) was migrated to
+// domains/job/job.recommender.js calculateJobMatch() in Fix 2+4.
+// This file is kept for reference only — removal is a separate PR.
+// ──────────────────────────────────────────────────────────────────────
 const { checkEligibility } = require("./eligibility.service");
 const { matchCombinedSkills, computeSkillOverlap } = require("../utils/skillMatcher");
 const {
   calculateWeightedScore,
   calculateExperienceScore,
   calculateEducationScore,
+  calculateCareerGoalScore,
+  calculateActivityScore,
   getMatchLabel
 } = require("../utils/scoreCalculator");
+
 const calculateJobMatch = (candidateContext = {}, job) => {
   const eligibility = checkEligibility(candidateContext, job);
 
@@ -37,13 +47,23 @@ const calculateJobMatch = (candidateContext = {}, job) => {
     allowedBranches: job?.eligibility?.allowedBranches
   });
 
+  const careerGoalScore = calculateCareerGoalScore(
+    candidateContext.careerGoal,
+    job?.title,
+    job?.category
+  );
+
+  const activityScore = calculateActivityScore(candidateContext.activityStats);
+
   const categoryScores = {
     requiredSkills: requiredOverlap.matchPercentage,
     preferredSkills: preferredOverlap.matchPercentage,
     resume: resumeOverlap.matchPercentage,
     projects: projectOverlap.matchPercentage,
     experience: experienceScore,
-    education: educationScore
+    education: educationScore,
+    careerGoalAlignment: careerGoalScore,
+    activityScore
   };
 
   const finalScore = calculateWeightedScore(categoryScores);
@@ -58,11 +78,13 @@ const calculateJobMatch = (candidateContext = {}, job) => {
     skillBreakdown: {
       requiredSkills: {
         matched: requiredOverlap.matchedSkills,
+        partiallyMatched: requiredOverlap.partiallyMatchedSkills,
         missing: requiredOverlap.missingSkills,
         matchPercentage: requiredOverlap.matchPercentage
       },
       preferredSkills: {
         matched: preferredOverlap.matchedSkills,
+        partiallyMatched: preferredOverlap.partiallyMatchedSkills,
         missing: preferredOverlap.missingSkills,
         matchPercentage: preferredOverlap.matchPercentage
       }

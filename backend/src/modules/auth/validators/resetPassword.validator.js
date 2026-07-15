@@ -1,38 +1,29 @@
-//backend/src/modules/auth/validators/resetPassword.validator.js
-const ApiError=require("../../../shared/errors/ApiError");
+// backend/src/modules/auth/validators/resetPassword.validator.js
+//
+// PHASE 1 — REWRITTEN. Old fields were `identifier` + `resetSecret` +
+// `newPassword`, matching the static-secret flow that's now removed.
+// New fields are `resetToken` (issued by forgotPasswordVerify) +
+// `newPassword`.
 
-const resetPasswordValidator=(req,res,next)=>{
-let{
-identifier,
-resetSecret,
-newPassword
-}=req.body;
+const ApiError = require("../../../shared/errors/ApiError");
 
-if(typeof identifier!=="string"||!identifier.trim()){
-return next(new ApiError(400,"Identifier is required"));
-}
+const resetPasswordValidator = (req, res, next) => {
+  let { resetToken, newPassword } = req.body;
 
-if(typeof resetSecret!=="string"||!resetSecret.trim()){
-return next(new ApiError(400,"Reset secret is required"));
-}
+  if (typeof resetToken !== "string" || !resetToken.trim()) {
+    return next(ApiError.badRequest("Reset token is required"));
+  }
 
-if(typeof newPassword!=="string"||!newPassword.trim()){
-return next(new ApiError(400,"New password is required"));
-}
+  if (typeof newPassword !== "string" || !newPassword.trim()) {
+    return next(ApiError.badRequest("New password is required"));
+  }
 
-identifier=identifier.trim();
-resetSecret=resetSecret.trim();
-newPassword=newPassword.trim();
+  req.body = {
+    resetToken: resetToken.trim(),
+    newPassword: newPassword.trim()
+  };
 
-req.body={
-identifier,
-resetSecret,
-newPassword
+  next();
 };
 
-next();
-};
-
-module.exports={
-resetPasswordValidator
-};
+module.exports = { resetPasswordValidator };

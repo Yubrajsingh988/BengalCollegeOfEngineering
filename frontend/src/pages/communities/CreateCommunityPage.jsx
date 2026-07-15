@@ -205,7 +205,7 @@ export default function CreateCommunityPage() {
                   <button
                     type="button"
                     onClick={() => removeTag(idx)}
-                    className="text-slate-400 hover:text-red-500"
+                    className="text-slate-500 hover:text-red-500"
                   >
                     &times;
                   </button>
@@ -249,7 +249,7 @@ export default function CreateCommunityPage() {
                   <button
                     type="button"
                     onClick={() => removeRule(idx)}
-                    className="text-slate-400 hover:text-red-500 shrink-0"
+                    className="text-slate-500 hover:text-red-500 shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

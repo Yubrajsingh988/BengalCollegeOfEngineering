@@ -54,7 +54,7 @@ export default function CommentSection({ postId }) {
       {isPending ? (
         <div className="h-10 skeleton animate-pulse rounded-xl bg-slate-100" />
       ) : comments.length === 0 ? (
-        <p className="text-[11px] text-slate-400 font-bold px-2">No comments yet. Write the first one!</p>
+        <p className="text-[11px] text-slate-500 font-bold px-2">No comments yet. Write the first one!</p>
       ) : (
         <div className="space-y-3 pl-2">
           {comments.map((comment) => (
@@ -63,7 +63,7 @@ export default function CommentSection({ postId }) {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <p className="font-bold text-slate-800">{comment.authorName}</p>
-                  <span className="text-[9px] text-slate-400 font-semibold">
+                  <span className="text-[11px] text-slate-500 font-semibold">
                     {new Date(comment.createdAt).toLocaleDateString([], { month: "short", day: "numeric" })}
                   </span>
                 </div>

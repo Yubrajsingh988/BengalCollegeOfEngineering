@@ -25,7 +25,7 @@ const express = require("express");
 const router = express.Router();
 
 const { authMiddleware, optionalAuthMiddleware } = require("../../../shared/middlewares/auth.middleware");
-const { communityActionLimiter } = require("../../../shared/security/rateLimiters");
+const { communityActionLimiter, aiLimiter } = require("../../../shared/security/rateLimiters");
 
 const {
   validateCreateCommunity, validateUpdateCommunity,
@@ -51,7 +51,8 @@ const {
 const {
   createCommunityController, updateCommunityController, archiveCommunityController,
   getCommunityByIdController, listPublicCommunitiesController,
-  searchCommunitiesController
+  searchCommunitiesController,
+  getAIRecommendedCommunitiesController // NEW (AI Phase 5)
 } = require("../controllers/community.controller");
 const {
   joinCommunityController, leaveCommunityController, changeRoleController,
@@ -76,6 +77,8 @@ const {
 router.get("/", optionalAuthMiddleware, validateListCommunitiesQuery, listPublicCommunitiesController);
 // Must stay above "/:communityId" (static path, no param collision risk).
 router.get("/search", optionalAuthMiddleware, validateSearchCommunitiesQuery, searchCommunitiesController);
+// NEW (AI Phase 5) — auth required (needs userId to build context).
+router.get("/ai-recommend", authMiddleware, aiLimiter, getAIRecommendedCommunitiesController);
 
 // ── Community CRUD ────────────────────────────────────────────────
 router.post("/", authMiddleware, communityActionLimiter, validateCreateCommunity, createCommunityController);

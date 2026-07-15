@@ -195,7 +195,7 @@ export default function PublicProfilePage() {
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700" />
           <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.06%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')] opacity-100" />
           {profileDoc.coverImage && (
-            <img src={profileDoc.coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" />
+            <img loading="lazy" src={profileDoc.coverImage} alt="cover" className="absolute inset-0 w-full h-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
         </div>
@@ -224,11 +224,11 @@ export default function PublicProfilePage() {
                 <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-none">
                   {profileDoc.fullName || 'User'}
                 </h1>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${roleBadge.bg}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border ${roleBadge.bg}`}>
                   {roleBadge.label}
                 </span>
                 {profileDoc.isMentor && (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-amber-100 text-amber-700 border-amber-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border bg-amber-100 text-amber-700 border-amber-200">
                     Mentor
                   </span>
                 )}
@@ -370,7 +370,7 @@ export default function PublicProfilePage() {
                           className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 transition-all text-sm font-medium text-slate-700 group">
                           <Code2 className="w-4 h-4 text-slate-500 group-hover:text-slate-900" />
                           <span className="truncate">GitHub</span>
-                          <ExternalLink className="w-3 h-3 ml-auto text-slate-400 group-hover:text-slate-700" />
+                          <ExternalLink className="w-3 h-3 ml-auto text-slate-500 group-hover:text-slate-700" />
                         </a>
                       )}
                       {profileDoc.socialLinks?.linkedin && (
@@ -406,7 +406,7 @@ export default function PublicProfilePage() {
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/30 mb-3">
                         <Star className="w-5 h-5 text-white fill-white" />
                       </div>
-                      <h3 className="font-black text-amber-800 mb-1">Available as Mentor</h3>
+                      <h2 className="font-black text-amber-800 mb-1">Available as Mentor</h2>
                       <p className="text-xs text-amber-700/80 mb-4 leading-relaxed">Offers guidance and mentorship sessions to students and professionals.</p>
                       <Link
                         to={`/mentors/${userId}`}
@@ -445,7 +445,7 @@ export default function PublicProfilePage() {
                           <div>
                             <p className="font-bold text-slate-900 text-sm">{profileDoc.branch}</p>
                             {profileDoc.department && <p className="text-slate-500 text-xs font-medium">{profileDoc.department}</p>}
-                            {profileDoc.passoutYear && <p className="text-slate-400 text-[11px] font-medium mt-0.5">Class of {profileDoc.passoutYear}</p>}
+                            {profileDoc.passoutYear && <p className="text-slate-500 text-[11px] font-medium mt-0.5">Class of {profileDoc.passoutYear}</p>}
                           </div>
                         </div>
                       )}
@@ -491,14 +491,14 @@ export default function PublicProfilePage() {
                       {projects.slice(0, 2).map(p => (
                         <div key={p._id} className="group p-4 rounded-xl bg-slate-50 hover:bg-white border border-slate-200 hover:border-purple-200 hover:shadow-md transition-all">
                           <div className="flex items-start justify-between gap-2 mb-2">
-                            <h3 className="font-bold text-slate-900 text-sm group-hover:text-purple-600 transition-colors">{p.title}</h3>
-                            {p.projectType && <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 text-[10px] font-bold border border-purple-100 flex-shrink-0">{p.projectType}</span>}
+                            <h2 className="font-bold text-slate-900 text-sm group-hover:text-purple-600 transition-colors">{p.title}</h2>
+                            {p.projectType && <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 text-xs font-bold border border-purple-100 flex-shrink-0">{p.projectType}</span>}
                           </div>
                           <p className="text-slate-500 text-xs leading-relaxed line-clamp-2 mb-3">{p.description}</p>
                           {p.techStack?.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {p.techStack.slice(0, 4).map(t => (
-                                <span key={t} className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 text-[10px] font-medium">{t}</span>
+                                <span key={t} className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 text-xs font-medium">{t}</span>
                               ))}
                             </div>
                           )}
@@ -530,8 +530,8 @@ export default function PublicProfilePage() {
                   className="group bg-white border border-slate-200 hover:border-purple-200 rounded-2xl p-5 shadow-sm hover:shadow-lg transition-all flex flex-col"
                 >
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    <h3 className="font-bold text-slate-900 group-hover:text-purple-600 transition-colors">{p.title}</h3>
-                    {p.projectType && <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 text-[10px] font-bold border border-purple-100 flex-shrink-0">{p.projectType.replace('-', ' ')}</span>}
+                    <h2 className="font-bold text-slate-900 group-hover:text-purple-600 transition-colors">{p.title}</h2>
+                    {p.projectType && <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 text-xs font-bold border border-purple-100 flex-shrink-0">{p.projectType.replace('-', ' ')}</span>}
                   </div>
                   <p className="text-slate-500 text-sm leading-relaxed line-clamp-3 mb-4 flex-1">{p.description}</p>
                   {p.techStack?.length > 0 && (
@@ -578,7 +578,7 @@ export default function PublicProfilePage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-slate-400 text-sm italic">No skills listed yet.</p>
+                  <p className="text-slate-500 text-sm italic">No skills listed yet.</p>
                 )}
               </Section>
             </div>

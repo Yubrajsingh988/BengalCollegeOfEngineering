@@ -115,7 +115,6 @@ const eventActionLimiter = createLimiter(
   "Too many event actions. Try again in 1 hour."
 );
 
-// ── NEW ──────────────────────────────────────────────
 // Admin user-management actions — approve/reject/suspend/ban/activate.
 // This is deliberately its OWN limiter, not a reuse of jobActionLimiter,
 // because these routes carry a real security consequence: if an admin's
@@ -153,6 +152,21 @@ const adminBroadcastLimiter = createLimiter(
   "Too many broadcasts sent. Try again in 1 hour."
 );
 
+// ── NEW ──────────────────────────────────────────────
+// AI routes — each call hits Gemini and consumes real quota/cost, unlike
+// normal CRUD writes. Per-MINUTE (not per-hour like most limiters above)
+// because a single legitimate user session might genuinely ask 2-3
+// career-assistant questions back to back — but nothing legitimate needs
+// more than 5 AI calls in 60 seconds. This is the tightest limiter in the
+// file after adminBroadcastLimiter, and deliberately so: an AI-route abuse
+// script directly burns Gemini free-tier quota for the whole platform,
+// not just one user's data.
+const aiLimiter = createLimiter(
+  1,
+  5,
+  "Too many AI requests. Please slow down."
+);
+
 module.exports = {
   loginLimiter,
   registerLimiter,
@@ -168,5 +182,6 @@ module.exports = {
   eventActionLimiter,
   adminUserActionLimiter,
   adminModerationActionLimiter,
-  adminBroadcastLimiter
+  adminBroadcastLimiter,
+  aiLimiter
 };

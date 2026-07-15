@@ -95,14 +95,14 @@ const CommentItem = ({ comment, depth = 0 }) => {
         <div className="flex items-center gap-2 mb-2">
           <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-xs overflow-hidden">
             {comment.authorId?.avatar ? (
-              <img src={comment.authorId.avatar} alt={comment.authorId?.username || "User"} className="w-full h-full object-cover" />
+              <img loading="lazy" src={comment.authorId.avatar} alt={comment.authorId?.username || "User"} className="w-full h-full object-cover" />
             ) : (
               comment.authorId?.username?.charAt(0).toUpperCase() || "U"
             )}
           </div>
           <div>
             <h5 className="font-semibold text-sm text-slate-800">{comment.authorId?.username || "Unknown User"}</h5>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-xs text-slate-500">
               {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true }) : "just now"}
               {comment.isEdited && <span className="ml-1 italic">(edited)</span>}
             </p>

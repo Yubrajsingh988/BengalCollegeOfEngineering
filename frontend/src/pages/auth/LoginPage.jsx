@@ -38,6 +38,11 @@ export default function LoginPage() {
         toast.success("Welcome back!");
         const userRole = res?.data?.user?.role || 'student';
         const status = res?.data?.user?.accountStatus || 'active';
+        const emailVerified = res?.data?.user?.emailVerified;
+        
+        if (emailVerified === false) {
+          toast('Please verify your email to access all features.', { icon: '⚠️' });
+        }
         
         if (status !== 'active') {
           navigate("/account-status", { replace: true });
@@ -162,7 +167,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPass((p) => !p)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 transition-colors p-1"
                     tabIndex={-1}
                   >
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

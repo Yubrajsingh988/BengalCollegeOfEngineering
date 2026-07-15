@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { 
-  getJobById, applyForJob, approveJob, rejectJob, getMyApplications, withdrawApplication, 
+  getJobById, getJobByIdWithAI, applyForJob, approveJob, rejectJob, getMyApplications, withdrawApplication, 
   closeJob, archiveJob, featureJob, verifyCompany, reopenJob 
 } from "../../api/jobs.api";
+import AIResponsePanel from "../../components/ai/AIResponsePanel";
 import { getJobMatch } from "../../api/recommendation.api";
 import { useAuth } from "../../hooks/useAuth";
 import { JOB_CATEGORY_LABELS, EMPLOYMENT_TYPE_LABELS } from "../../constants/appConstants";
@@ -92,6 +93,14 @@ export default function JobDetailPage() {
     queryKey: ["job", jobId],
     queryFn: () => getJobById(jobId),
   });
+
+  const { data: jobAiData, isPending: isPendingAi, error: aiError, refetch: refetchAi } = useQuery({
+    queryKey: ["job-ai", jobId],
+    queryFn: () => getJobByIdWithAI(jobId),
+    enabled: ["student", "alumni"].includes(user?.role),
+  });
+  
+  const aiExplanation = jobAiData?.data?.job?.aiExplanation || jobAiData?.data?.aiExplanation;
 
   const { data: myAppsData } = useQuery({
     queryKey: ["my-applications"],
@@ -210,7 +219,7 @@ export default function JobDetailPage() {
           <XCircle className="w-8 h-8 text-red-400" />
         </div>
         <h2 className="text-slate-200 font-semibold text-lg mb-2">Job Not Found</h2>
-        <p className="text-slate-400 mb-6 text-sm">
+        <p className="text-slate-500 mb-6 text-sm">
           This job posting may have been removed or doesn&apos;t exist.
         </p>
         <Link to="/jobs" className="btn-primary inline-flex items-center gap-2">
@@ -248,9 +257,9 @@ export default function JobDetailPage() {
     pending:  { label: "Pending Review",   cls: "bg-amber-500/15 border-amber-500/30 text-amber-300",   dot: "bg-amber-400" },
     approved: { label: "Actively Hiring",  cls: "bg-emerald-500/15 border-emerald-500/30 text-emerald-300", dot: "bg-emerald-400 animate-pulse" },
     rejected: { label: "Rejected",         cls: "bg-red-500/15 border-red-500/30 text-red-300",         dot: "bg-red-400" },
-    closed:   { label: "Position Closed",  cls: "bg-slate-500/15 border-slate-500/30 text-slate-400",   dot: "bg-slate-400" },
-    archived: { label: "Archived",         cls: "bg-slate-500/15 border-slate-500/30 text-slate-400",   dot: "bg-slate-400" },
-    expired:  { label: "Expired",          cls: "bg-slate-500/15 border-slate-500/30 text-slate-400",   dot: "bg-slate-400" },
+    closed:   { label: "Position Closed",  cls: "bg-slate-500/15 border-slate-500/30 text-slate-500",   dot: "bg-slate-400" },
+    archived: { label: "Archived",         cls: "bg-slate-500/15 border-slate-500/30 text-slate-500",   dot: "bg-slate-400" },
+    expired:  { label: "Expired",          cls: "bg-slate-500/15 border-slate-500/30 text-slate-500",   dot: "bg-slate-400" },
   };
   const statusInfo = statusConfig[job.status] || statusConfig.pending;
 
@@ -322,7 +331,7 @@ export default function JobDetailPage() {
                   <>
                     <span className="text-slate-600">·</span>
                     <MapPin className="w-3.5 h-3.5 text-slate-500" />
-                    <span className="text-slate-400 text-sm">{job.location}</span>
+                    <span className="text-slate-500 text-sm">{job.location}</span>
                   </>
                 )}
                 {job.isRemote && (
@@ -414,9 +423,9 @@ export default function JobDetailPage() {
             <div className="lg:hidden glass-card border-[#635BFF]/30 p-5 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#635BFF] to-[#ec4899]" />
               <div className="flex items-center justify-between mb-4 mt-1">
-                <h3 className="font-semibold text-slate-200 text-sm flex items-center gap-1.5">
+                <h2 className="font-semibold text-slate-200 text-sm flex items-center gap-1.5">
                   <Zap className="w-4 h-4 text-[#ec4899]" /> AI Match Score
-                </h3>
+                </h2>
                 <span className={`text-xl font-extrabold ${matchInfo.finalScore >= 0.7 ? 'text-emerald-400' : matchInfo.finalScore >= 0.4 ? 'text-amber-400' : 'text-slate-300'}`}>
                   {Math.round((matchInfo.finalScore || 0) * 100)}%
                 </span>
@@ -632,9 +641,9 @@ export default function JobDetailPage() {
             {/* Reject Form */}
             {showRejectBox && (
               <div className="mt-5 pt-5 border-t border-red-500/15 animate-fade-in">
-                <h3 className="font-semibold text-red-300 mb-3 flex items-center gap-2">
+                <h2 className="font-semibold text-red-300 mb-3 flex items-center gap-2">
                   <XCircle className="w-4 h-4" /> Reject Job Posting
-                </h3>
+                </h2>
                 <textarea
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
@@ -672,9 +681,9 @@ export default function JobDetailPage() {
             <div className="glass-card border-[#635BFF]/30 p-5 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#635BFF] to-[#ec4899]" />
               <div className="flex items-center justify-between mb-4 mt-1">
-                <h3 className="font-semibold text-slate-200 text-sm flex items-center gap-1.5">
+                <h2 className="font-semibold text-slate-200 text-sm flex items-center gap-1.5">
                   <Zap className="w-4 h-4 text-[#ec4899]" /> AI Match Score
-                </h3>
+                </h2>
                 <span className={`text-xl font-extrabold ${matchInfo.finalScore >= 0.7 ? 'text-emerald-400' : matchInfo.finalScore >= 0.4 ? 'text-amber-400' : 'text-slate-300'}`}>
                   {Math.round((matchInfo.finalScore || 0) * 100)}%
                 </span>
@@ -695,7 +704,7 @@ export default function JobDetailPage() {
                 
                 {matchInfo.skillBreakdown?.matched?.length > 0 && (
                   <div>
-                    <span className="text-slate-400 block mb-1">Matched Skills:</span>
+                    <span className="text-slate-500 block mb-1">Matched Skills:</span>
                     <div className="flex flex-wrap gap-1">
                       {matchInfo.skillBreakdown.matched.map(s => <span key={s} className="px-1.5 py-0.5 rounded text-emerald-300 bg-emerald-500/10 border border-emerald-500/20">{s}</span>)}
                     </div>
@@ -703,7 +712,7 @@ export default function JobDetailPage() {
                 )}
                 {matchInfo.skillBreakdown?.missing?.length > 0 && (
                   <div className="pt-2 border-t border-white/10">
-                    <span className="text-slate-400 block mb-1">Missing Skills:</span>
+                    <span className="text-slate-500 block mb-1">Missing Skills:</span>
                     <div className="flex flex-wrap gap-1">
                       {matchInfo.skillBreakdown.missing.map(s => <span key={s} className="px-1.5 py-0.5 rounded text-red-300 bg-red-500/10 border border-red-500/20">{s}</span>)}
                     </div>
@@ -713,10 +722,44 @@ export default function JobDetailPage() {
             </div>
           )}
 
+          {/* AI Match Explanation Panel */}
+          {["student", "alumni"].includes(user?.role) && (
+            <div className="mt-1">
+              <AIResponsePanel 
+                isLoading={isPendingAi}
+                error={aiError}
+                data={aiExplanation ? { confidence: aiExplanation.confidence, source: aiExplanation.source || 'ai' } : null}
+                onRetry={() => refetchAi()}
+                title="Why this job matches you"
+              >
+                {aiExplanation && (
+                  <div className="space-y-4">
+                    <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                      {aiExplanation.explanation}
+                    </p>
+                    {aiExplanation.improvementTips?.length > 0 && (
+                      <div className="pt-4 border-t border-slate-100/60">
+                        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Improvement Tips</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {aiExplanation.improvementTips.map((tip, idx) => (
+                            <span key={idx} className="inline-flex items-start gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">
+                              <Zap className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                              {tip}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </AIResponsePanel>
+            </div>
+          )}
+
           {/* Apply CTA Card */}
           {canApply && job.status === "approved" && !hasApplied && (
             <div className="glass-card p-5 border-indigo-500/20">
-              <h3 className="font-semibold text-slate-200 mb-1 text-sm">Ready to Apply?</h3>
+              <h2 className="font-semibold text-slate-200 mb-1 text-sm">Ready to Apply?</h2>
               <p className="text-xs text-slate-500 mb-4">
                 Join other applicants — takes less than 2 minutes.
               </p>
@@ -741,9 +784,9 @@ export default function JobDetailPage() {
 
           {/* Job Quick Stats */}
           <div className="glass-card p-5 space-y-4">
-            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
+            <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-widest">
               Job Details
-            </h3>
+            </h2>
             <div className="space-y-3">
               <InfoCell
                 icon={Briefcase}
@@ -800,9 +843,9 @@ export default function JobDetailPage() {
           {(isOwner || canAdmin) && (
             <div className="glass-card p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
+                <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-widest">
                   Analytics
-                </h3>
+                </h2>
                 <Link
                   to={`/jobs/${jobId}/analytics`}
                   className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1"
@@ -846,9 +889,9 @@ export default function JobDetailPage() {
           {/* Target Roles */}
           {job.targetRoles?.length > 0 && (
             <div className="glass-card p-5">
-              <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
+              <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">
                 Open For
-              </h3>
+              </h2>
               <div className="flex flex-wrap gap-2">
                 {job.targetRoles.map((r) => (
                   <span key={r} className="badge badge-info capitalize">

@@ -34,8 +34,8 @@ export default function JobApplicationModal({ isOpen, onClose, job, onConfirm })
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
         <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between flex-shrink-0">
-          <h3 className="text-lg font-bold text-slate-900">Apply to {job?.company}</h3>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:bg-slate-200 rounded-xl transition-colors" aria-label="Close modal">
+          <h2 className="text-lg font-bold text-slate-900">Apply to {job?.company}</h2>
+          <button onClick={onClose} className="p-2 text-slate-500 hover:bg-slate-200 rounded-xl transition-colors" aria-label="Close modal">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -71,8 +71,8 @@ export default function JobApplicationModal({ isOpen, onClose, job, onConfirm })
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800 truncate">{res.fileName || res.originalName || 'Resume.pdf'}</p>
                     <div className="flex gap-2 items-center mt-0.5">
-                      <span className="text-[10px] text-slate-500">Uploaded {new Date(res.createdAt).toLocaleDateString()}</span>
-                      {res.isDefault && <span className="text-[9px] font-bold bg-[#16A34A]/10 text-[#16A34A] px-1.5 py-0.5 rounded border border-[#16A34A]/20">Default</span>}
+                      <span className="text-xs text-slate-500">Uploaded {new Date(res.createdAt).toLocaleDateString()}</span>
+                      {res.isDefault && <span className="text-[11px] font-bold bg-[#16A34A]/10 text-[#16A34A] px-1.5 py-0.5 rounded border border-[#16A34A]/20">Default</span>}
                     </div>
                   </div>
                 </label>

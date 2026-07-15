@@ -63,7 +63,7 @@ export default function PostCard({ post, role, communityId }) {
       isPinned ? "border-indigo-100 bg-indigo-50/10" : "border-slate-100"
     } ${post.isOptimistic ? "opacity-60 animate-pulse pointer-events-none" : ""}`}>
       {isPinned && (
-        <div className="absolute top-4 right-4 flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 border border-indigo-200 rounded-md">
+        <div className="absolute top-4 right-4 flex items-center gap-1 text-xs font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 border border-indigo-200 rounded-md">
           <Pin className="w-3 h-3 fill-current" /> Pinned
         </div>
       )}
@@ -75,10 +75,10 @@ export default function PostCard({ post, role, communityId }) {
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-xs font-bold text-slate-800 leading-none">{authorName}</p>
             {post.postType === "announcement" && (
-              <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">📢 Announcement</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">📢 Announcement</span>
             )}
           </div>
-          <span className="text-[10px] text-slate-400 font-semibold mt-1 inline-block">
+          <span className="text-xs text-slate-500 font-semibold mt-1 inline-block">
             {new Date(post.createdAt).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}
             {post.isEdited && <span className="ml-1 italic opacity-60">(edited)</span>}
           </span>
@@ -95,7 +95,7 @@ export default function PostCard({ post, role, communityId }) {
         <div className="flex flex-wrap gap-2 mt-3">
           {post.attachments.map((att, idx) => (
              att.type === 'image' ? (
-               <img key={idx} src={att.url} alt="attachment" className="max-w-full rounded-xl border border-slate-200 max-h-64 object-contain" />
+               <img loading="lazy" key={idx} src={att.url} alt="attachment" className="max-w-full rounded-xl border border-slate-200 max-h-64 object-contain" />
              ) : att.type === 'video' ? (
                <video key={idx} src={att.url} controls className="max-w-full rounded-xl border border-slate-200 max-h-64" />
              ) : (
@@ -112,14 +112,14 @@ export default function PostCard({ post, role, communityId }) {
         <button
           onClick={() => likeMut.mutate()}
           disabled={likeMut.isPending}
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors"
+          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-500 transition-colors"
         >
           <Heart className="w-4 h-4" /> {likesCount} {likesCount === 1 ? "Like" : "Likes"}
         </button>
 
         <button
           onClick={() => setShowComments(!showComments)}
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-indigo-600 transition-colors"
+          className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
         >
           <MessageCircle className="w-4 h-4" /> {post.commentsCount || 0} Comments
         </button>
@@ -129,7 +129,7 @@ export default function PostCard({ post, role, communityId }) {
             onClick={() => pinMut.mutate({ pin: !isPinned })}
             disabled={pinMut.isPending}
             className={`flex items-center gap-1.5 text-xs font-bold ml-auto transition-colors ${
-              isPinned ? "text-indigo-600 hover:text-indigo-800" : "text-slate-400 hover:text-indigo-600"
+              isPinned ? "text-indigo-600 hover:text-indigo-800" : "text-slate-500 hover:text-indigo-600"
             }`}
           >
             <Pin className="w-3.5 h-3.5" /> {isPinned ? "Unpin" : "Pin"}
@@ -140,7 +140,7 @@ export default function PostCard({ post, role, communityId }) {
           <button
             onClick={() => { if (window.confirm("Delete this post?")) deleteMut.mutate(); }}
             disabled={deleteMut.isPending}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-red-600"
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-600"
           >
             <Trash2 className="w-3.5 h-3.5" /> Delete
           </button>

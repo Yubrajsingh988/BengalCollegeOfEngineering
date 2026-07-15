@@ -83,7 +83,7 @@ export default function CommunityMembersTab({ communityId, role }) {
     <div className="space-y-4">
       {/* Search Members */}
       <div className="relative group max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
         <input
           type="text"
           value={searchVal}
@@ -110,7 +110,7 @@ export default function CommunityMembersTab({ communityId, role }) {
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <p className="text-xs font-bold text-slate-800">{member.username}</p>
-                      <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${
+                      <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${
                         member.communityRole === "owner" ? "bg-red-50 text-red-600 border border-red-200" :
                         member.communityRole === "leader" ? "bg-indigo-50 text-indigo-600 border border-indigo-200" :
                         member.communityRole === "co-leader" ? "bg-blue-50 text-blue-600 border border-blue-200" :
@@ -120,17 +120,17 @@ export default function CommunityMembersTab({ communityId, role }) {
                         {member.communityRole}
                       </span>
                       {member.isMuted && (
-                        <span className="bg-red-100 text-red-700 text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                        <span className="bg-red-100 text-red-700 text-[11px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
                           <VolumeX className="w-2.5 h-2.5" /> Muted
                         </span>
                       )}
                       {member.isBanned && (
-                        <span className="bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow-sm">
+                        <span className="bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow-sm">
                           <Ban className="w-2.5 h-2.5" /> Banned
                         </span>
                       )}
                     </div>
-                    <p className="text-[10px] text-slate-500 font-semibold mt-0.5">@{member.username}</p>
+                    <p className="text-xs text-slate-500 font-semibold mt-0.5">@{member.username}</p>
                   </div>
                 </div>
 

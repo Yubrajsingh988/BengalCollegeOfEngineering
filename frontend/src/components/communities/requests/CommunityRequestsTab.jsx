@@ -44,9 +44,9 @@ export default function CommunityRequestsTab({ communityId }) {
           <Users className="w-4 h-4 text-amber-600" />
         </div>
         <div>
-          <h3 className="font-display font-black text-slate-900 text-lg leading-none">Join Requests</h3>
+          <h2 className="font-display font-black text-slate-900 text-lg leading-none">Join Requests</h2>
           {requests.length > 0 && (
-            <p className="text-[10px] text-slate-400 font-bold mt-0.5">{requests.length} pending</p>
+            <p className="text-xs text-slate-500 font-bold mt-0.5">{requests.length} pending</p>
           )}
         </div>
       </div>
@@ -60,8 +60,8 @@ export default function CommunityRequestsTab({ communityId }) {
       ) : requests.length === 0 ? (
         <div className="py-10 text-center">
           <Clock className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-sm font-bold text-slate-400">No pending join requests.</p>
-          <p className="text-xs text-slate-400 mt-1">New requests from private community applicants will appear here.</p>
+          <p className="text-sm font-bold text-slate-500">No pending join requests.</p>
+          <p className="text-xs text-slate-500 mt-1">New requests from private community applicants will appear here.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -82,7 +82,7 @@ export default function CommunityRequestsTab({ communityId }) {
                     {req.message && (
                       <p className="text-xs text-slate-500 font-medium mt-1 italic max-w-xs line-clamp-1">"{req.message}"</p>
                     )}
-                    <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                    <p className="text-xs text-slate-500 font-semibold mt-0.5">
                       Requested {new Date(req.createdAt).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}
                     </p>
                   </div>

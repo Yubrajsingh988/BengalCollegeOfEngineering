@@ -79,6 +79,39 @@ fullName
 next();
 };
 
+const registrationOtpValidator=(req,res,next)=>{
+let{
+identifier,
+otp
+}=req.body;
+
+if(typeof identifier!=="string"||!identifier.trim()){
+return next(new ApiError(400,"Email or username is required"));
+}
+
+identifier=identifier.trim().toLowerCase();
+
+if(otp!==undefined){
+if(typeof otp!=="string"||!otp.trim()){
+return next(new ApiError(400,"OTP is required"));
+}
+
+otp=otp.trim();
+
+if(!/^\d{6}$/.test(otp)){
+return next(new ApiError(400,"OTP must be a 6-digit code"));
+}
+}
+
+req.body={
+identifier,
+...(otp!==undefined?{otp}: {})
+};
+
+next();
+};
+
 module.exports={
-registerValidator
+registerValidator,
+registrationOtpValidator
 };

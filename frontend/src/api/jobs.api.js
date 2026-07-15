@@ -4,6 +4,7 @@ import axiosClient from "./axiosClient";
 // ── Job Listings ──────────────────────────────────────────────────────────
 export const getApprovedJobs       = (params)         => axiosClient.get("/jobs", { params });
 export const getJobById            = (jobId)           => axiosClient.get(`/jobs/${jobId}`);
+export const getJobByIdWithAI      = (jobId)           => axiosClient.get(`/jobs/${jobId}`, { params: { explain: true } });
 export const getMyJobs             = (params)          => axiosClient.get("/jobs/poster/my", { params });
 export const getPendingJobs        = (params)          => axiosClient.get("/jobs/admin/pending", { params });
 

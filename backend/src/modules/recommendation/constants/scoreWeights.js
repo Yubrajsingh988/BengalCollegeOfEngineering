@@ -2,13 +2,23 @@
 
 // Total must always sum to 100. Product/business logic badalne par
 // sirf yahi file touch karni hai — baaki koi file me hardcoded % nahi hai.
+//
+// Phase 1 upgrade: requiredSkills/preferredSkills/resume/projects/
+// experience/education thoda kam kiye gaye taaki do naye dimensions ke
+// liye room bane — careerGoalAlignment (candidate ka declared career
+// goal job se kitna match karta hai) aur activityScore (platform par
+// candidate ka engagement — learning/jobs/mentorship/events se). Ye
+// vision-doc ke "UIP -> Recommendation -> Learning + Mentorship -> Jobs"
+// journey ko score me convert karta hai, sirf static resume-match nahi.
 const SCORE_WEIGHTS = Object.freeze({
-  requiredSkills: 40,
-  preferredSkills: 10,
-  resume: 15,
-  projects: 15,
-  experience: 10,
-  education: 10
+  requiredSkills: 32,
+  preferredSkills: 8,
+  resume: 10,
+  projects: 12,
+  experience: 8,
+  education: 8,
+  careerGoalAlignment: 12,
+  activityScore: 10
 });
 
 const TOTAL_WEIGHT = Object.values(SCORE_WEIGHTS).reduce(
@@ -37,6 +47,16 @@ const MIN_PROFILE_COMPLETION_FOR_RECOMMENDATION = 60;
 // full marks deta hai (candidate ko punish nahi karta uski wajah se jo job maangta hi nahi)
 const EXPERIENCE_NOT_REQUIRED_SCORE = 100;
 
+// Career goal ka koi hard "not specified" penalty nahi — neutral rakha
+// gaya hai taaki jinhone career goal set nahi kiya unko unfairly punish
+// na kare peers ke against jinhone kiya hai.
+const CAREER_GOAL_NOT_SPECIFIED_SCORE = 60;
+
+// activityStats snapshot missing hone par (UserStatistics abhi tak
+// nightly cron se recompute hi nahi hui iss user ke liye) — neutral-low,
+// na 0 (naya user ko punish na kare) na 100 (unverified assumption na kare).
+const ACTIVITY_STATS_MISSING_SCORE = 50;
+
 const MATCH_LABELS = Object.freeze([
   { min: 85, label: "Excellent Match" },
   { min: STRONG_MATCH_SCORE, label: "Strong Match" },
@@ -59,6 +79,8 @@ module.exports = {
   STRONG_MATCH_SCORE,
   MIN_PROFILE_COMPLETION_FOR_RECOMMENDATION,
   EXPERIENCE_NOT_REQUIRED_SCORE,
+  CAREER_GOAL_NOT_SPECIFIED_SCORE,
+  ACTIVITY_STATS_MISSING_SCORE,
   MATCH_LABELS,
   RECOMMENDATION_SCAN_LIMIT
 };

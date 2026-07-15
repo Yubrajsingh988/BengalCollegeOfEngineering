@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu, Bell, ChevronDown, User, LogOut, Search,
   BriefcaseIcon, Users, MessageCircle,
-  GraduationCap, Shield, FileText
+  GraduationCap, Shield, FileText, AlertTriangle
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLE_LABELS } from '../../constants/appConstants';
@@ -96,8 +96,7 @@ function NotificationDropdown({ onClose }) {
       initial={{ opacity: 0, y: -8, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 350, damping: 25 }}
-      className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-slate-200/80 z-50 overflow-hidden ring-1 ring-slate-900/5"
+      className="fixed inset-x-3 top-[76px] sm:absolute sm:inset-x-auto sm:-right-2 sm:top-full mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] border border-slate-200/80 z-[100] overflow-hidden ring-1 ring-slate-900/5"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100/80 bg-white/50">
@@ -105,7 +104,7 @@ function NotificationDropdown({ onClose }) {
           <div className="p-1.5 bg-indigo-50 rounded-lg">
             <Bell className="w-4 h-4 text-indigo-600" />
           </div>
-          <h3 className="font-black text-slate-900 text-[15px] tracking-tight">Notifications</h3>
+          <h2 className="font-black text-slate-900 text-[15px] tracking-tight">Notifications</h2>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -123,7 +122,7 @@ function NotificationDropdown({ onClose }) {
         {isPending ? (
           <div className="p-8 flex flex-col items-center justify-center gap-3">
             <div className="w-8 h-8 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-            <p className="text-xs font-medium text-slate-400">Loading your updates...</p>
+            <p className="text-xs font-medium text-slate-500">Loading your updates...</p>
           </div>
         ) : notifications.length === 0 ? (
           <div className="p-10 text-center flex flex-col items-center">
@@ -131,7 +130,7 @@ function NotificationDropdown({ onClose }) {
               <Bell className="w-5 h-5 text-slate-300" />
             </div>
             <p className="text-[14px] font-black text-slate-700">All caught up!</p>
-            <p className="text-xs text-slate-400 mt-1 font-medium">No new notifications right now.</p>
+            <p className="text-xs text-slate-500 mt-1 font-medium">No new notifications right now.</p>
           </div>
         ) : (
           notifications.map((notif) => {
@@ -158,7 +157,7 @@ function NotificationDropdown({ onClose }) {
                 <div className="flex-1 min-w-0">
                   <p className={`text-[13px] font-bold leading-snug mb-0.5 truncate tracking-tight ${isUnread ? 'text-indigo-950' : 'text-slate-900'}`}>{notif.title}</p>
                   <p className="text-[12px] text-slate-500 font-medium leading-relaxed line-clamp-2">{notif.body}</p>
-                  <p className="text-[10px] text-slate-400 font-bold mt-1.5 bg-slate-100/50 w-fit px-1.5 py-0.5 rounded-md">{timeAgo(notif.createdAt)}</p>
+                  <p className="text-xs text-slate-500 font-bold mt-1.5 bg-slate-100/50 w-fit px-1.5 py-0.5 rounded-md">{timeAgo(notif.createdAt)}</p>
                 </div>
                 {isUnread && (
                   <div className="w-2 h-2 rounded-full bg-indigo-500 shrink-0 mt-2 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
@@ -225,8 +224,8 @@ export default function Navbar({ onMenuToggle }) {
   };
 
   return (
-    <header className="h-20 flex-shrink-0 z-30 bg-transparent flex items-center px-3 md:px-5 pt-3 w-full relative">
-      <div className="w-full h-full rounded-[24px] border border-slate-200/80 bg-white/88 backdrop-blur-xl shadow-[0_10px_34px_rgba(15,23,42,0.05)] flex items-center px-4 gap-4">
+    <header className="h-[72px] md:h-20 flex-shrink-0 z-30 bg-transparent flex items-center px-2 md:px-5 pt-2 md:pt-3 w-full relative">
+      <div className="w-full h-full rounded-[20px] md:rounded-[24px] border border-slate-200/80 bg-white/88 backdrop-blur-xl shadow-[0_10px_34px_rgba(15,23,42,0.05)] flex items-center px-3 md:px-4 gap-2 md:gap-4">
       {/* Mobile menu toggle */}
       <button
         onClick={onMenuToggle}
@@ -239,13 +238,13 @@ export default function Navbar({ onMenuToggle }) {
       {/* Omnibox Search (Center) */}
       <div className="flex-1 max-w-2xl mx-auto hidden md:block">
         <form onSubmit={handleSearch} className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search jobs, mentors, or connections..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/15 focus:border-teal-600/30 transition-all"
+            className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-600/15 focus:border-primary-600/30 transition-all"
           />
         </form>
       </div>
@@ -256,7 +255,7 @@ export default function Navbar({ onMenuToggle }) {
       {/* Right side */}
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Mobile Search Icon */}
-        <button className="md:hidden btn-ghost p-2 text-slate-600" onClick={() => navigate('/search')}>
+        <button aria-label="Search" className="md:hidden btn-ghost p-2 text-slate-600" onClick={() => navigate('/search')}>
           <Search className="w-5 h-5" />
         </button>
 
@@ -274,7 +273,7 @@ export default function Navbar({ onMenuToggle }) {
                 key={unreadCount}
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 border-2 border-white shadow-md z-10"
+                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-red-500 text-white text-xs font-black rounded-full flex items-center justify-center px-1 border-2 border-white shadow-md z-10"
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
                 <div className="absolute inset-0 bg-white/20 rounded-full animate-ping opacity-75" />
@@ -298,14 +297,14 @@ export default function Navbar({ onMenuToggle }) {
           >
             <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm overflow-hidden border-2 border-indigo-200">
               {user?.avatar
-                ? <img src={user.avatar} alt={user.fullName} className="w-full h-full object-cover" />
+                ? <img loading="lazy" src={user.avatar} alt={user.fullName} className="w-full h-full object-cover" />
                 : user?.fullName?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div className="hidden sm:block text-left">
               <p className="text-sm font-bold text-slate-800 leading-none">{user?.fullName || 'User'}</p>
-              <p className="text-[10px] text-slate-500 mt-0.5 font-semibold capitalize">{ROLE_LABELS?.[user?.role] || user?.role}</p>
+              <p className="text-xs text-slate-500 mt-0.5 font-semibold capitalize">{ROLE_LABELS?.[user?.role] || user?.role}</p>
             </div>
-            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${dropOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${dropOpen ? 'rotate-180' : ''}`} />
           </button>
 
           <AnimatePresence>
@@ -321,7 +320,15 @@ export default function Navbar({ onMenuToggle }) {
                 >
                   <div className="px-4 py-3 border-b border-slate-100">
                     <p className="text-sm font-black text-slate-900 truncate">{user?.fullName}</p>
-                    <p className="text-xs text-slate-400 font-medium truncate mt-0.5">{user?.email}</p>
+                    <p className="text-xs text-slate-500 font-medium truncate mt-0.5">{user?.email}</p>
+                    {user?.emailVerified === false && (
+                      <div className="mt-2 flex items-center justify-between bg-amber-50 rounded-lg p-2 border border-amber-100">
+                        <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" /> Unverified
+                        </span>
+                        <Link to="/verify-email" onClick={() => setDropOpen(false)} className="text-[10px] font-bold text-amber-600 hover:text-amber-800 underline">Verify Now</Link>
+                      </div>
+                    )}
                   </div>
 
                   <Link
@@ -339,7 +346,7 @@ export default function Navbar({ onMenuToggle }) {
                     <Bell className="w-4 h-4" />
                     Notifications
                     {unreadCount > 0 && (
-                      <span className="ml-auto bg-red-500 text-white text-[9px] font-black rounded-full min-w-[16px] h-4 flex items-center justify-center px-1">
+                      <span className="ml-auto bg-red-500 text-white text-[11px] font-black rounded-full min-w-[16px] h-4 flex items-center justify-center px-1">
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
                     )}

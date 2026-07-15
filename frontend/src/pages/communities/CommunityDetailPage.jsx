@@ -42,7 +42,7 @@ export default function CommunityDetailPage() {
     return (
       <div className="text-center py-16 bg-white border border-slate-100 rounded-2xl max-w-md mx-auto shadow-sm mt-8">
         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-        <h3 className="text-lg font-bold text-slate-800">Community Not Found</h3>
+        <h2 className="text-lg font-bold text-slate-800">Community Not Found</h2>
         <p className="text-slate-500 text-xs mt-1 mb-6">This community doesn't exist or you don't have permission to view it.</p>
         <Link to="/communities" className="bg-slate-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl">
           Back to Communities

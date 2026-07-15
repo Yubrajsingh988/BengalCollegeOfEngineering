@@ -7,6 +7,13 @@
 // for this module (RESOURCE_PUBLISHED/PENDING_VERIFICATION/VERIFIED/
 // REJECTED/RATED/COMMENT_RECEIVED, SUBJECT_DISCUSSION_ANSWERED) are
 // wired in notification.constants.js.
+//
+// UPDATED (AI Phase 4): GET /resources/ai-roadmap route added — AI
+// learning_path agent, best-effort (never blocks, orchestrator handles
+// its own fallback). Placed as a static segment, before any
+// "/resources/:resourceId" dynamic routes so it can never be swallowed
+// by them — same reasoning already used for "/resources/mine",
+// "/resources/pending", "/resources/bookmarks", "/resources/continue-learning".
 
 const express = require("express");
 const router = express.Router();
@@ -15,7 +22,7 @@ const authMiddleware = require("../../../shared/middlewares/auth.middleware");
 const { allowRoles } = require("../../../shared/middlewares/roleMiddleware");
 const { createUploadMiddleware } = require("../../../shared/middlewares/upload.middleware");
 const { MEDIA_TYPES } = require("../../../shared/media/media.constants");
-const { uploadLimiter, jobActionLimiter } = require("../../../shared/security/rateLimiters");
+const { uploadLimiter, jobActionLimiter, aiLimiter } = require("../../../shared/security/rateLimiters");
 
 const {
   validateCreateSubject, validateUpdateSubject, validateSubjectIdParam, validateListSubjectsQuery
@@ -64,7 +71,8 @@ const {
 
 const {
   markAsOpenedController, updateProgressController, getMyProgressController,
-  getContinueLearningController, getResourceProgressStatsController
+  getContinueLearningController, getResourceProgressStatsController,
+  getAILearningRoadmapController // NEW (AI Phase 4)
 } = require("../controllers/learningProgress.controller");
 
 const {
@@ -113,6 +121,7 @@ router.get("/resources/mine", authMiddleware, getMyUploadsController);
 router.get("/resources/pending", authMiddleware, allowRoles("faculty", "admin"), listPendingResourcesController);
 router.get("/resources/bookmarks", authMiddleware, validateCursorQuery, getMyBookmarksController);
 router.get("/resources/continue-learning", authMiddleware, validateContinueLearningQuery, getContinueLearningController);
+router.get("/resources/ai-roadmap", authMiddleware, aiLimiter, getAILearningRoadmapController); // NEW (AI Phase 4)
 
 router.post("/resources", authMiddleware, allowRoles("student", "faculty", "admin"), uploadLimiter, resourceUpload, validateUploadResource, uploadResourceController);
 router.patch("/resources/:resourceId/verify", authMiddleware, allowRoles("faculty", "admin"), validateResourceIdParam, validateVerifyResource, verifyResourceController);

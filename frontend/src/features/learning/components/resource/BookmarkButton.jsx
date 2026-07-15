@@ -27,10 +27,10 @@ export const BookmarkButton = ({ resourceId, initialStatus = false }) => {
       disabled={isPending}
       className={`p-2.5 rounded-lg border transition-all flex items-center justify-center ${
         isBookmarked 
-          ? "bg-indigo-500/20 border-indigo-500/50 text-indigo-400" 
-          : "bg-[#0f0f1a] border-white/10 text-slate-400 hover:text-white hover:border-white/30"
+          ? "bg-indigo-50 border-indigo-500/50 text-indigo-700" 
+          : "bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-900 hover:border-white/30"
       }`}
-      title={isBookmarked ? "Remove Bookmark" : "Add Bookmark"}
+      aria-label={isBookmarked ? "Remove Bookmark" : "Add Bookmark"} title={isBookmarked ? "Remove Bookmark" : "Add Bookmark"}
     >
       <Bookmark size={20} fill={isBookmarked ? "currentColor" : "none"} />
     </button>

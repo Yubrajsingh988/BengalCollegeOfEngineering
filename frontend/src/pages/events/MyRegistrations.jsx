@@ -87,7 +87,7 @@ export default function MyRegistrations() {
       ) : registrations.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-slate-100">
           <Ticket className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-slate-700">No registrations found</h3>
+          <h2 className="text-lg font-bold text-slate-700">No registrations found</h2>
           <p className="text-slate-500 mb-4">You haven't registered for any events yet.</p>
           <Link to="/events" className="text-teal-600 font-medium hover:underline">Browse Events</Link>
         </div>
@@ -112,11 +112,11 @@ export default function MyRegistrations() {
                       </Link>
                       <div className="space-y-2 mt-4 text-sm text-slate-600">
                         <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-slate-400" />
+                          <Clock className="w-4 h-4 text-slate-500" />
                           <span>{dayjs(event.startTime).format('MMM D, YYYY h:mm A')}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          {event.isVirtual ? <Video className="w-4 h-4 text-slate-400" /> : <MapPin className="w-4 h-4 text-slate-400" />}
+                          {event.isVirtual ? <Video className="w-4 h-4 text-slate-500" /> : <MapPin className="w-4 h-4 text-slate-500" />}
                           <span className="truncate">{event.isVirtual ? 'Virtual Event' : event.venue}</span>
                         </div>
                       </div>

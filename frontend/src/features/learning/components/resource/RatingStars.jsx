@@ -41,7 +41,7 @@ export const RatingStars = ({ resourceId }) => {
           onClick={() => handleRate(star)}
           onMouseEnter={() => setHover(star)}
           onMouseLeave={() => setHover(0)}
-          className="p-1 focus:outline-none transition-transform hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label={`Rate ${star} stars`} className="p-1 focus:outline-none transition-transform hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Star
             size={28}
@@ -53,7 +53,7 @@ export const RatingStars = ({ resourceId }) => {
           />
         </button>
       ))}
-      <span className="ml-3 text-sm text-slate-400 font-medium">
+      <span className="ml-3 text-sm text-slate-500 font-medium">
         {rating > 0 ? `You rated ${rating}/5` : "Click to rate"}
       </span>
     </div>

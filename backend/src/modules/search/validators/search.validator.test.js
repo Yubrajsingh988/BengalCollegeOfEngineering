@@ -11,7 +11,7 @@ test("validateSearchAllQuery normalizes global search filters", () => {
     includeEvents: "1",
     contentType: "resource",
     semester: "4",
-    type: "pdf",
+    type: "note",
     difficulty: "beginner",
     skill: "Node.js",
     tag: "Backend",
@@ -26,7 +26,7 @@ test("validateSearchAllQuery normalizes global search filters", () => {
   assert.equal(filters.includeEvents, true);
   assert.equal(filters.contentType, "resource");
   assert.equal(filters.semester, 4);
-  assert.equal(filters.type, "pdf");
+  assert.equal(filters.type, "note");
   assert.equal(filters.difficulty, "beginner");
   assert.equal(filters.skill, "node.js");
   assert.equal(filters.tag, "backend");

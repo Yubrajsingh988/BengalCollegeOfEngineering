@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { getPendingEvents, approveEvent, rejectEvent } from '../../api/events.api';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
-import { Calendar, User, CheckCircle, XCircle } from 'lucide-react';
+import { Calendar, User, CheckCircle, XCircle, MapPin, RefreshCw } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AdminEvents() {
   const [events, setEvents] = useState([]);
@@ -15,7 +16,7 @@ export default function AdminEvents() {
       setEvents(res.data?.events || []);
     } catch (err) {
       console.error('Error fetching pending events:', err);
-      toast.error('Failed to load pending events');
+      toast.error('Failed to load pending events', { style: { background: '#1e293b', color: '#fff' } });
     } finally {
       setLoading(false);
     }
@@ -29,11 +30,11 @@ export default function AdminEvents() {
     if (!window.confirm('Approve this event for publishing?')) return;
     try {
       await approveEvent(eventId);
-      toast.success('Event approved successfully');
+      toast.success('Event approved successfully', { style: { background: '#1e293b', color: '#fff' } });
       fetchPendingEvents();
     } catch (err) {
       console.error('Approve error:', err);
-      toast.error(err.response?.data?.message || 'Failed to approve event');
+      toast.error(err.response?.data?.message || 'Failed to approve event', { style: { background: '#1e293b', color: '#fff' } });
     }
   };
 
@@ -47,89 +48,130 @@ export default function AdminEvents() {
     
     try {
       await rejectEvent(eventId, { rejectionReason: reason });
-      toast.success('Event rejected');
+      toast.success('Event rejected', { style: { background: '#1e293b', color: '#fff' } });
       fetchPendingEvents();
     } catch (err) {
       console.error('Reject error:', err);
-      toast.error(err.response?.data?.message || 'Failed to reject event');
+      toast.error(err.response?.data?.message || 'Failed to reject event', { style: { background: '#1e293b', color: '#fff' } });
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-black text-slate-800">Pending Events</h1>
-        <p className="text-slate-500 mt-1">Review and approve events submitted by organizers</p>
-      </div>
+    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+      <motion.div 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <h1 className="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-500">
+          Pending Events
+        </h1>
+        <p className="text-slate-500 mt-2 font-medium">Review and approve events submitted by organizers</p>
+      </motion.div>
 
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
-        </div>
-      ) : events.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-slate-100">
-          <CheckCircle className="w-12 h-12 text-teal-300 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-slate-700">All caught up!</h3>
-          <p className="text-slate-500">There are no pending events to review.</p>
-        </div>
-      ) : (
-        <div className="grid gap-6">
-          {events.map(event => (
-            <div key={event._id} className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition-shadow flex flex-col md:flex-row">
-              {event.bannerUrl ? (
-                <div className="md:w-1/4 h-48 md:h-auto">
-                  <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover" />
-                </div>
-              ) : (
-                <div className="md:w-1/4 h-48 md:h-auto bg-slate-100 flex flex-col items-center justify-center border-r border-slate-200">
-                  <Calendar className="w-10 h-10 text-slate-300 mb-2" />
-                  <span className="text-xs font-bold text-slate-400 uppercase">No Banner</span>
-                </div>
-              )}
-              
-              <div className="p-6 flex-grow flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-xl font-bold text-slate-800">{event.title}</h3>
-                    <span className="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200 uppercase tracking-wide">
-                      Pending
+      <AnimatePresence mode="wait">
+        {loading ? (
+          <motion.div 
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="flex flex-col justify-center items-center py-24 space-y-4"
+          >
+            <RefreshCw className="h-10 w-10 text-teal-500 animate-spin" />
+            <span className="text-slate-500 font-medium text-lg">Loading pending events...</span>
+          </motion.div>
+        ) : events.length === 0 ? (
+          <motion.div 
+            key="empty"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            className="text-center py-16 bg-slate-800/50 backdrop-blur-xl rounded-3xl border border-white/5 shadow-xl flex flex-col items-center"
+          >
+            <div className="p-5 rounded-full bg-emerald-500/10 mb-5 border border-emerald-500/20 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
+              <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto" />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">All caught up!</h2>
+            <p className="text-slate-500 font-medium">There are no pending events to review.</p>
+          </motion.div>
+        ) : (
+          <motion.div 
+            key="list"
+            className="grid gap-6 lg:grid-cols-2"
+          >
+            {events.map((event, index) => (
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                key={event._id} 
+                className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden hover:border-teal-500/30 transition-colors shadow-lg flex flex-col group"
+              >
+                <div className="h-48 relative overflow-hidden bg-slate-900">
+                  {event.bannerUrl ? (
+                    <img loading="lazy" src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity group-hover:scale-105 duration-500" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center border-b border-white/5">
+                      <Calendar className="w-12 h-12 text-slate-600 mb-3" />
+                      <span className="text-sm font-bold text-slate-500 uppercase tracking-wider">No Banner Image</span>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                    <span className="px-3 py-1 bg-amber-500/20 text-amber-400 text-xs font-bold rounded-lg border border-amber-500/30 uppercase tracking-wider backdrop-blur-md">
+                      Pending Approval
+                    </span>
+                    <span className="text-xs font-bold text-white bg-slate-900/50 px-3 py-1 rounded-lg backdrop-blur-md border border-white/10">
+                      {event.category}
                     </span>
                   </div>
-                  
-                  <div className="text-sm text-slate-600 space-y-1 mb-4">
-                    <p className="flex items-center gap-2">
-                      <User className="w-4 h-4" /> 
-                      <span className="font-medium">Organizer:</span> {event.organizedBy?.name || 'Unknown'} ({event.organizerRole})
-                    </p>
-                    <p><span className="font-medium">Date:</span> {dayjs(event.startTime).format('MMM D, YYYY h:mm A')}</p>
-                    <p><span className="font-medium">Category:</span> <span className="capitalize">{event.category}</span></p>
-                    <p><span className="font-medium">Location:</span> {event.isVirtual ? 'Virtual' : event.venue}</p>
-                  </div>
-                  
-                  <div className="mb-4">
-                    <p className="text-sm text-slate-700 line-clamp-2">{event.description}</p>
-                  </div>
                 </div>
+                
+                <div className="p-6 flex-grow flex flex-col justify-between relative">
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-teal-500 to-emerald-600 hidden group-hover:block" />
+                  <div>
+                    <h2 className="text-xl font-bold text-white mb-4 line-clamp-1 group-hover:text-teal-400 transition-colors">{event.title}</h2>
+                    
+                    <div className="text-sm text-slate-300 space-y-3 mb-6 bg-slate-900/50 p-4 rounded-xl border border-white/5">
+                      <p className="flex items-center gap-3">
+                        <User className="w-4 h-4 text-slate-500" /> 
+                        <span><span className="text-slate-500">By</span> <span className="font-bold text-indigo-300">{event.organizedBy?.name || 'Unknown'}</span> <span className="text-slate-500 text-xs uppercase tracking-wide">({event.organizerRole})</span></span>
+                      </p>
+                      <p className="flex items-center gap-3">
+                        <Calendar className="w-4 h-4 text-slate-500" /> 
+                        <span className="font-medium text-slate-300">{dayjs(event.startTime).format('MMMM D, YYYY • h:mm A')}</span>
+                      </p>
+                      <p className="flex items-center gap-3">
+                        <MapPin className="w-4 h-4 text-slate-500" /> 
+                        <span className="font-medium text-slate-300">{event.isVirtual ? 'Virtual Event' : event.venue}</span>
+                      </p>
+                    </div>
+                    
+                    <div className="mb-6">
+                      <p className="text-sm text-slate-500 line-clamp-3 leading-relaxed">{event.description}</p>
+                    </div>
+                  </div>
 
-                <div className="flex gap-3 pt-4 border-t border-slate-100">
-                  <button
-                    onClick={() => handleApprove(event._id)}
-                    className="flex-1 bg-teal-600 text-white py-2 rounded-lg font-semibold hover:bg-teal-700 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <CheckCircle className="w-4 h-4" /> Approve
-                  </button>
-                  <button
-                    onClick={() => handleReject(event._id)}
-                    className="flex-1 bg-rose-50 text-rose-700 py-2 rounded-lg font-semibold hover:bg-rose-100 transition-colors flex items-center justify-center gap-2 border border-rose-200"
-                  >
-                    <XCircle className="w-4 h-4" /> Reject
-                  </button>
+                  <div className="flex gap-3 pt-4 border-t border-white/5 mt-auto">
+                    <button
+                      onClick={() => handleReject(event._id)}
+                      className="flex-1 bg-white/5 text-slate-300 py-3 rounded-xl font-bold hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30 transition-all flex items-center justify-center gap-2 border border-white/5"
+                    >
+                      <XCircle className="w-5 h-5" /> Reject
+                    </button>
+                    <button
+                      onClick={() => handleApprove(event._id)}
+                      className="flex-1 bg-gradient-to-r from-teal-500 to-emerald-500 text-white py-3 rounded-xl font-bold hover:shadow-lg hover:shadow-teal-500/25 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle className="w-5 h-5" /> Approve
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -5,4 +5,5 @@ export const learningProgressApi = {
   updateProgress: (resourceId, data) => axiosClient.patch(`/learning/resources/${resourceId}/progress`, data),
   getMyProgress: (resourceId) => axiosClient.get(`/learning/resources/${resourceId}/progress/mine`),
   getStats: (resourceId) => axiosClient.get(`/learning/resources/${resourceId}/progress/stats`),
+  getAIRoadmap: () => axiosClient.get("/learning/resources/ai-roadmap"),
 };
