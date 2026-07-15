@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:2222/api/v1",
-  timeout: 45000,
+  timeout: 60000,
   withCredentials: true,
 });
 
