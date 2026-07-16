@@ -38,14 +38,18 @@ const getGmailTransporter = () => {
           auth: {
             user: env.email.user,
             pass: env.email.pass
-          }
+          },
+          connectionTimeout: 10000, // Fail fast if blocked
+          socketTimeout: 15000
         }
       : {
           service: "gmail",
           auth: {
             user: env.email.user,
             pass: env.email.pass
-          }
+          },
+          connectionTimeout: 10000,
+          socketTimeout: 15000
         };
 
     gmailTransporter = nodemailer.createTransport(transportConfig);
