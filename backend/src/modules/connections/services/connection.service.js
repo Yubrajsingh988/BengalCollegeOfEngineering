@@ -187,7 +187,7 @@ const getMyConnections = async (userId, { page = 1, limit = 20 } = {}) => {
   const filter = { status: CONNECTION_STATUS.ACTIVE, $or: [{ userA: userId }, { userB: userId }] };
 
   const [connections, total] = await Promise.all([
-    Connection.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).populate("userA", "username email role").populate("userB", "username email role").lean(),
+    Connection.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).populate({ path: "userA", select: "username email role profileId", populate: { path: "profileId", select: "fullName avatar headline bio" } }).populate({ path: "userB", select: "username email role profileId", populate: { path: "profileId", select: "fullName avatar headline bio" } }).lean(),
     Connection.countDocuments(filter)
   ]);
 
@@ -209,7 +209,7 @@ const getReceivedRequests = async (userId, { page = 1, limit = 20, status } = {}
   const skip = (Number(page) - 1) * Number(limit);
 
   const [requests, total] = await Promise.all([
-    ConnectionRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).populate("requesterId", "username email role").lean(),
+    ConnectionRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).populate({ path: "requesterId", select: "username email role profileId", populate: { path: "profileId", select: "fullName avatar headline bio" } }).lean(),
     ConnectionRequest.countDocuments(filter)
   ]);
 
@@ -222,7 +222,7 @@ const getSentRequests = async (userId, { page = 1, limit = 20, status } = {}) =>
   const skip = (Number(page) - 1) * Number(limit);
 
   const [requests, total] = await Promise.all([
-    ConnectionRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).populate("receiverId", "username email role").lean(),
+    ConnectionRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)).populate({ path: "receiverId", select: "username email role profileId", populate: { path: "profileId", select: "fullName avatar headline bio" } }).lean(),
     ConnectionRequest.countDocuments(filter)
   ]);
 
