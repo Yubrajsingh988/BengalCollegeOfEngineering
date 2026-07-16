@@ -5,7 +5,7 @@ const ApiError = require("../../../shared/errors/ApiError");
 const recommendationQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(50).default(10),
-  minScore: Joi.number().min(0).max(100).optional(),
+  minScore: Joi.number().min(0).max(100).empty('').optional(),
   refresh: Joi.string().valid("true", "false").optional()
 });
 
