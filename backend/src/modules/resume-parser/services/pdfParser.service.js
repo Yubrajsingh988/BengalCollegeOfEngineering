@@ -1,21 +1,17 @@
 // backend/src/modules/resume-parser/services/pdfParser.service.js
 //
-// Two fixes stacked on top of each other here — both were real bugs
-// hit in production testing:
+// Using pdf-parse v1.x (^1.1.1).
 //
-// FIX 1 (API version): pdf-parse v2 replaced the old callable-function
-// API with a class-based API (`new PDFParse(...)`, `.getText()`,
-// `.getInfo()`, `.destroy()`). This file already uses the v2 shape.
+// pdf-parse v2 has a critical production bug: it globally overrides
+// JSON.parse() inside its CJS bundle, which corrupts Express's
+// body-parser and causes every JSON POST request to fail with:
+//   "SyntaxError: Expected property name or '}' in JSON at position 1"
 //
-// FIX 2 ("Cannot transfer object of unsupported type"): pdf-parse v2
-// runs pdf.js in a worker thread. Passing it a Node.js `Buffer`
-// (from fs.readFile) fails, because Buffer is a Uint8Array *subclass*
-// that often shares memory from Node's internal pooled allocator —
-// exactly the kind of object a worker's structured-clone/transfer step
-// rejects. `new Uint8Array(buffer)` copies the bytes into a brand-new,
-// standalone ArrayBuffer that's safe to hand to the worker.
+// v1.1.1 uses the simple callable-function API:
+//   pdfParse(buffer) => Promise<{ text, numpages, info, ... }>
+// and does NOT patch any globals.
 const fs = require("fs/promises");
-const { PDFParse } = require("pdf-parse");
+const pdfParse = require("pdf-parse");
 const ApiError = require("../../../shared/errors/ApiError");
 const logger = require("../../../shared/logger/logger");
 
@@ -41,21 +37,6 @@ const validateFile = async (filePath, originalName, mimeType, sizeInBytes) => {
   }
 };
 
-const buildParseResult = (textResult, infoResult) => {
-  const rawText = textResult?.text || "";
-  return {
-    rawText,
-    pageCount: infoResult?.total || infoResult?.numpages || 0,
-    info: {
-      title: infoResult?.info?.Title || null,
-      author: infoResult?.info?.Author || null,
-      creator: infoResult?.info?.Creator || null,
-      producer: infoResult?.info?.Producer || null
-    },
-    characterCount: rawText.length
-  };
-};
-
 const parsePdf = async (filePath, fileMeta = {}) => {
   const { originalName = "", mimeType = "", sizeInBytes = 0, userId = null } = fileMeta;
 
@@ -69,38 +50,31 @@ const parsePdf = async (filePath, fileMeta = {}) => {
     throw ApiError.internal("Could not read the uploaded resume file");
   }
 
-  let parser = null;
-  let textResult;
-  let infoResult;
-
+  let data;
   try {
-    // FIX 2 applied here — plain Uint8Array copy, not the raw Node Buffer.
-    const pdfData = new Uint8Array(buffer);
-    parser = new PDFParse({ data: pdfData });
-
-    textResult = await parser.getText();
-    infoResult = await parser.getInfo();
+    // pdf-parse v1 API: pdfParse(buffer) returns a promise that resolves to
+    // { text, numpages, info, metadata, version }
+    data = await pdfParse(buffer);
   } catch (err) {
     logger.error("pdf-parse failed to parse PDF", { module: "ResumeParser", userId, error: err.message });
     if (/password|encrypted/i.test(err.message)) {
       throw ApiError.validation("This PDF is password protected. Please upload an unprotected file.");
     }
     throw ApiError.validation("Invalid or corrupted PDF file. Please try a different file.");
-  } finally {
-    if (parser) {
-      try {
-        await parser.destroy();
-      } catch (cleanupErr) {
-        logger.warn("Failed to destroy PDFParse instance", {
-          module: "ResumeParser",
-          userId,
-          error: cleanupErr.message
-        });
-      }
-    }
   }
 
-  const result = buildParseResult(textResult, infoResult);
+  const rawText = data?.text || "";
+  const result = {
+    rawText,
+    pageCount: data?.numpages || 0,
+    info: {
+      title: data?.info?.Title || null,
+      author: data?.info?.Author || null,
+      creator: data?.info?.Creator || null,
+      producer: data?.info?.Producer || null
+    },
+    characterCount: rawText.length
+  };
 
   if (!result.rawText || result.rawText.trim().length === 0) {
     throw ApiError.validation("No extractable text found in this PDF. It may be a scanned image without OCR.");
