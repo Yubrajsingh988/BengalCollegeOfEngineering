@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getRecommendedLearning } from '../../../api/recommendation.api';
 import LearningMatchCard from '../components/LearningMatchCard';
@@ -12,11 +12,14 @@ export default function RecommendedLearningTab({ passMetaToParent }) {
 
   const { data, isPending, isRefetching, refetch } = useQuery({
     queryKey: ['recommended-learning', { page, minScore, refreshKey }],
-    queryFn: () => getRecommendedLearning({ page, limit: 12, minScore }),
-    onSuccess: (res) => {
-      if (res?.meta && passMetaToParent) passMetaToParent(res.meta);
-    }
+    queryFn: () => getRecommendedLearning({ page, limit: 12, minScore })
   });
+
+  useEffect(() => {
+    if (data?.meta && passMetaToParent) {
+      passMetaToParent(data.meta);
+    }
+  }, [data, passMetaToParent]);
 
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);

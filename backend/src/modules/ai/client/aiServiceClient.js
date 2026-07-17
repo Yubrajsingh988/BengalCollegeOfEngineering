@@ -4,7 +4,7 @@ const logger = require("../../../shared/logger/logger");
 
 const callAIService = async (endpoint, payload) => {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6000); // 6s hard limit
+  const timeout = setTimeout(() => controller.abort(), env.ai.timeoutMs);
 
   try {
     const response = await fetch(`${env.ai.serviceUrl}${endpoint}`, {
@@ -24,7 +24,11 @@ const callAIService = async (endpoint, payload) => {
     }
     return { success: true, data };
   } catch (error) {
-    logger.error("AI service call failed", error);
+    logger.error("AI service call failed", {
+      endpoint,
+      timeoutMs: env.ai.timeoutMs,
+      error: error.message
+    });
     return { success: false, error: error.message };
   } finally {
     clearTimeout(timeout);

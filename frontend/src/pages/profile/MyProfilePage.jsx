@@ -58,6 +58,45 @@ const CircularProgress = ({ value, label, color, size = 100, strokeWidth = 8 }) 
   );
 };
 
+// --- Draft Slider Component ---
+const DraftSlider = ({ title, icon: Icon, iconColor, items, renderItem }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  if (!items || items.length === 0 || currentIndex >= items.length) return null;
+
+  const currentItem = items[currentIndex];
+
+  const handleNext = () => {
+    setCurrentIndex(prev => prev + 1);
+  };
+
+  return (
+    <div className="mb-6">
+      <div className="flex items-center justify-between mb-3">
+        <h4 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <Icon className={`w-4 h-4 ${iconColor}`} /> {title}
+        </h4>
+        <span className="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+          {currentIndex + 1} of {items.length}
+        </span>
+      </div>
+      <div className="relative">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0, x: 15 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -15 }}
+            transition={{ duration: 0.2 }}
+          >
+            {renderItem(currentItem, currentIndex, handleNext)}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
 // --- Empty State Component ---
 const EmptyState = ({ icon: Icon, title, description, actionText, onAction }) => (
   <div className="bg-slate-50/50 p-8 sm:p-12 rounded-3xl border border-slate-100 border-dashed text-center flex flex-col items-center">
@@ -76,6 +115,29 @@ const EmptyState = ({ icon: Icon, title, description, actionText, onAction }) =>
 
 // --- Profile Tabs ---
 const TABS = ['Overview', 'Experience', 'Education', 'Projects', 'Skills', 'Resume'];
+
+const EMPTY_EXP_INPUT = { position: '', company: '', companyDomain: '', employmentType: 'full-time', industry: '', location: '', startDate: '', endDate: '', description: '', achievements: '', skillsUsed: '' };
+const EMPTY_EDU_INPUT = { institution: '', degree: '', branch: '', specialization: '', educationLevel: 'bachelor', startYear: '', endYear: '', gradeType: 'cgpa', cgpa: '', location: '' };
+const EMPTY_PROJ_INPUT = { title: '', description: '', projectType: 'personal', status: 'completed', githubUrl: '', demoUrl: '', startDate: '', endDate: '', techStack: '' };
+
+const MONTHS = {
+  jan: '01', january: '01', feb: '02', february: '02', mar: '03', march: '03',
+  apr: '04', april: '04', may: '05', jun: '06', june: '06', jul: '07', july: '07',
+  aug: '08', august: '08', sep: '09', sept: '09', september: '09',
+  oct: '10', october: '10', nov: '11', november: '11', dec: '12', december: '12'
+};
+
+const resumeDateTextToInput = (value) => {
+  const text = String(value || '').trim().toLowerCase();
+  if (!text || /present|current|now/.test(text)) return '';
+  const year = text.match(/\b(19|20)\d{2}\b/)?.[0];
+  if (!year) return '';
+  const monthToken = text.match(/[a-z]+/)?.[0];
+  const month = MONTHS[monthToken] || '01';
+  return `${year}-${month}-01`;
+};
+
+const arrayToCsv = (value) => Array.isArray(value) ? value.filter(Boolean).join(', ') : (value || '');
 
 export default function MyProfilePage() {
   const qc = useQueryClient();
@@ -109,9 +171,9 @@ export default function MyProfilePage() {
 
   // Form States (aligned with backend schemas)
   const [bioInput, setBioInput] = useState({});
-  const [expInput, setExpInput] = useState({ position: '', company: '', companyDomain: '', employmentType: 'full-time', industry: '', location: '', startDate: '', endDate: '', description: '', achievements: '', skillsUsed: '' });
-  const [eduInput, setEduInput] = useState({ institution: '', degree: '', branch: '', specialization: '', educationLevel: 'bachelor', startYear: '', endYear: '', gradeType: 'cgpa', cgpa: '', location: '' });
-  const [projInput, setProjInput] = useState({ title: '', description: '', projectType: 'personal', status: 'completed', githubUrl: '', demoUrl: '', startDate: '', endDate: '', techStack: '' });
+  const [expInput, setExpInput] = useState(EMPTY_EXP_INPUT);
+  const [eduInput, setEduInput] = useState(EMPTY_EDU_INPUT);
+  const [projInput, setProjInput] = useState(EMPTY_PROJ_INPUT);
   const [skillInput, setSkillInput] = useState({ skillName: '', category: '', level: 'beginner', yearsOfExperience: 0 });
 
   // ─── Mutations ───
@@ -120,10 +182,12 @@ export default function MyProfilePage() {
     mutationFn: uploadResume, 
     onSuccess: (res) => { 
       const data = res?.data;
-      if (data?.parseStatus === 'completed') {
-         toast.success(`Resume uploaded & parsed! Added ${data.skillsAdded || 0} skills.`);
-         if (data.skillsSkipped > 0) toast.success(`Skipped ${data.skillsSkipped} existing skills.`);
-      } else if (data?.parseStatus === 'failed') {
+      const resume = data?.resume || {};
+      const draftCount = (data?.extractedEducation?.length || 0) + (data?.extractedExperience?.length || 0) + (data?.extractedProjects?.length || 0);
+      if (resume.parseStatus === 'completed') {
+         toast.success(`Resume parsed. ${draftCount} profile drafts ready to review.`);
+         if (data?.skillsSkippedExisting?.length > 0) toast.success(`Skipped ${data.skillsSkippedExisting.length} existing skills.`);
+      } else if (resume.parseStatus === 'failed') {
          toast.success('Resume uploaded! (Auto-parsing failed)');
       } else {
          toast.success('Resume uploaded!');
@@ -138,13 +202,13 @@ export default function MyProfilePage() {
   const updateResumeMetaMut = useMutation({ mutationFn: ({id, data}) => updateResumeMeta(id, data), onSuccess: () => { toast.success('Default resume updated!'); qc.invalidateQueries(['my-resumes']); } });
 
   const updateBioMut = useMutation({ mutationFn: updateProfile, onSuccess: () => { toast.success('Profile updated!'); setModal(null); qc.invalidateQueries(['my-profile']); }, onError: (e) => toast.error(e.message || 'Failed to update') });
-  const addExpMut = useMutation({ mutationFn: addExperience, onSuccess: () => { toast.success('Experience added!'); setModal(null); qc.invalidateQueries({queryKey:['my-experiences']}); }, onError: (e) => toast.error(e.message || 'Failed to add experience') });
+  const addExpMut = useMutation({ mutationFn: addExperience, onSuccess: () => { toast.success('Experience added!'); setModal(null); qc.invalidateQueries({queryKey:['my-experiences']}); qc.invalidateQueries({queryKey:['my-profile']}); }, onError: (e) => toast.error(e.message || 'Failed to add experience') });
   const updateExpMut = useMutation({ mutationFn: ({id, data}) => updateExperience(id, data), onSuccess: () => { toast.success('Experience updated!'); setModal(null); setEditId(null); qc.invalidateQueries({queryKey:['my-experiences']}); }, onError: (e) => toast.error(e.message || 'Failed') });
   const delExpMut = useMutation({ mutationFn: deleteExperience, onSuccess: () => qc.invalidateQueries({queryKey:['my-experiences']}) });
-  const addEduMut = useMutation({ mutationFn: addEducation, onSuccess: () => { toast.success('Education added!'); setModal(null); qc.invalidateQueries({queryKey:['my-educations']}); }, onError: (e) => toast.error(e.message || 'Failed to add education') });
+  const addEduMut = useMutation({ mutationFn: addEducation, onSuccess: () => { toast.success('Education added!'); setModal(null); qc.invalidateQueries({queryKey:['my-educations']}); qc.invalidateQueries({queryKey:['my-profile']}); }, onError: (e) => toast.error(e.message || 'Failed to add education') });
   const updateEduMut = useMutation({ mutationFn: ({id, data}) => updateEducation(id, data), onSuccess: () => { toast.success('Education updated!'); setModal(null); setEditId(null); qc.invalidateQueries({queryKey:['my-educations']}); }, onError: (e) => toast.error(e.message || 'Failed') });
   const delEduMut = useMutation({ mutationFn: deleteEducation, onSuccess: () => qc.invalidateQueries({queryKey:['my-educations']}) });
-  const addProjMut = useMutation({ mutationFn: addProject, onSuccess: () => { toast.success('Project added!'); setModal(null); qc.invalidateQueries({queryKey:['my-projects']}); }, onError: (e) => toast.error(e.message || 'Failed to add project') });
+  const addProjMut = useMutation({ mutationFn: addProject, onSuccess: () => { toast.success('Project added!'); setModal(null); qc.invalidateQueries({queryKey:['my-projects']}); qc.invalidateQueries({queryKey:['my-profile']}); }, onError: (e) => toast.error(e.message || 'Failed to add project') });
   const updateProjMut = useMutation({ mutationFn: ({id, data}) => updateProject(id, data), onSuccess: () => { toast.success('Project updated!'); setModal(null); setEditId(null); qc.invalidateQueries({queryKey:['my-projects']}); }, onError: (e) => toast.error(e.message || 'Failed') });
   const delProjMut = useMutation({ mutationFn: deleteProject, onSuccess: () => qc.invalidateQueries({queryKey:['my-projects']}) });
   const addSkillMut = useMutation({ mutationFn: addSkill, onSuccess: () => { toast.success('Skill added!'); setModal(null); qc.invalidateQueries({queryKey:['my-skills']}); }, onError: (e) => toast.error(e.message || 'Failed to add skill') });
@@ -206,6 +270,68 @@ export default function MyProfilePage() {
     else addSkillMut.mutate(payload);
   };
 
+  const openExtractedExperience = (item = {}) => {
+    setEditId(null);
+    setExpInput({
+      ...EMPTY_EXP_INPUT,
+      position: item.position || '',
+      company: item.company || '',
+      startDate: resumeDateTextToInput(item.startDateText),
+      endDate: item.currentlyWorking ? '' : resumeDateTextToInput(item.endDateText),
+      description: item.description || item.rawText || '',
+      achievements: arrayToCsv(item.highlights),
+      skillsUsed: arrayToCsv(item.skills)
+    });
+    setModal('exp');
+  };
+
+  const openExtractedEducation = (item = {}) => {
+    const grade = Number(item.grade);
+    setEditId(null);
+    setEduInput({
+      ...EMPTY_EDU_INPUT,
+      institution: item.institution || '',
+      degree: item.degree || '',
+      branch: item.branch || '',
+      educationLevel: item.educationLevel || 'other',
+      startYear: item.startYear || '',
+      endYear: item.current ? '' : item.endYear || '',
+      gradeType: Number.isFinite(grade) && grade > 10 ? 'percentage' : 'cgpa',
+      cgpa: Number.isFinite(grade) && grade <= 10 ? String(grade) : ''
+    });
+    setModal('edu');
+  };
+
+  const openExtractedProject = (item = {}) => {
+    setEditId(null);
+    setProjInput({
+      ...EMPTY_PROJ_INPUT,
+      title: item.title || '',
+      description: item.description || item.rawText || '',
+      githubUrl: item.githubUrl || '',
+      demoUrl: item.demoUrl || '',
+      techStack: arrayToCsv(item.techStack)
+    });
+    setModal('proj');
+  };
+
+  const openExtractedSkill = (skillName = '') => {
+    setEditId(null);
+    setSkillInput({ skillName: skillName, category: '', level: 'beginner', yearsOfExperience: 0 });
+    setModal('skill');
+  };
+
+  const openExtractedLinks = (links = {}) => {
+    setBioInput({
+      ...profile,
+      github: links.github || profile.socialLinks?.github || '',
+      linkedin: links.linkedin || profile.socialLinks?.linkedin || '',
+      portfolio: links.portfolio || profile.socialLinks?.portfolio || '',
+      website: profile.socialLinks?.website || ''
+    });
+    setModal('bio');
+  };
+
   // Premium AI Mock Scores
   const aiScores = { completion: profile.completionPercentage || 0, resume: resumes.length > 0 ? 85 : 0 };
   
@@ -226,6 +352,21 @@ export default function MyProfilePage() {
   const role = profile.headline || profile.currentRole || 'Professional';
   const company = profile.company || profile.currentCompany || '';
   const isVerified = profile.isVerified || profile.verificationStatus === 'verified';
+  const parsedResume = resumes.find((resume) => resume.isDefault && resume.parseStatus === 'completed') || resumes.find((resume) => resume.parseStatus === 'completed');
+  const extractedLinks = parsedResume?.extractedLinks || {};
+  const extractedEducation = parsedResume?.extractedEducation || [];
+  const extractedExperience = parsedResume?.extractedExperience || [];
+  const extractedProjects = parsedResume?.extractedProjects || [];
+  const extractedSkills = parsedResume?.extractedSkills || [];
+  const hasResumeSuggestions = Boolean(
+    extractedEducation.length ||
+    extractedExperience.length ||
+    extractedProjects.length ||
+    extractedSkills.length ||
+    extractedLinks.github ||
+    extractedLinks.linkedin ||
+    extractedLinks.portfolio
+  );
 
   return (
     <div className="min-h-screen bg-[#FAF9F8] pb-12 font-sans selection:bg-indigo-500/20 selection:text-indigo-900">
@@ -530,29 +671,163 @@ export default function MyProfilePage() {
                     ) : (
                       <div className="space-y-3 sm:space-y-4">
                         {resumes.map((resume, idx) => (
-                          <div key={resume._id || idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 border border-slate-200 rounded-2xl hover:border-indigo-300 transition-colors bg-white shadow-sm gap-4">
-                            <div className="flex items-center gap-4 overflow-hidden">
-                              <div className="p-3 sm:p-4 bg-indigo-50 border border-indigo-100 rounded-xl shrink-0"><FileText className="w-6 h-6 sm:w-8 sm:h-8 text-indigo-600" /></div>
+                          <div key={resume._id || idx} className="group flex flex-col sm:flex-row sm:items-center justify-between p-5 border border-slate-200/80 rounded-[1.5rem] hover:border-indigo-300 hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 bg-white hover:bg-gradient-to-r hover:from-white hover:to-indigo-50/30 gap-5 relative overflow-hidden">
+                            <div className="flex items-center gap-4 overflow-hidden z-10">
+                              <div className="p-3.5 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shrink-0 shadow-lg shadow-indigo-500/20 relative group-hover:scale-105 transition-transform duration-300">
+                                <FileText className="w-6 h-6 text-white" />
+                              </div>
                               <div className="min-w-0">
-                                <h4 className="font-bold text-slate-900 text-sm sm:text-lg truncate mb-1">{resume.fileName || resume.originalName || 'My_Resume.pdf'}</h4>
-                                <div className="flex flex-wrap gap-2">
-                                  <span className="text-xs font-bold text-slate-500">Uploaded {new Date(resume.createdAt).toLocaleDateString()}</span>
-                                  {resume.parseStatus === 'completed' && <span className="text-xs font-bold bg-emerald-50 text-emerald-600 px-1.5 rounded border border-emerald-100 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Parsed</span>}
-                                  {resume.isDefault && <span className="text-xs font-bold bg-amber-50 text-amber-600 px-1.5 rounded border border-amber-100 flex items-center gap-1"><Star className="w-3 h-3" /> Default</span>}
+                                <h4 className="font-black text-slate-900 group-hover:text-indigo-600 transition-colors text-base sm:text-lg truncate mb-1.5">{resume.fileName || resume.originalName || 'My_Resume.pdf'}</h4>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Uploaded {new Date(resume.createdAt).toLocaleDateString()}</span>
+                                  {resume.parseStatus === 'completed' && <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-md border border-emerald-100 flex items-center gap-1 uppercase tracking-wider"><CheckCircle2 className="w-3 h-3" /> Parsed</span>}
+                                  {resume.isDefault && <span className="text-[10px] font-bold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-md border border-amber-100 flex items-center gap-1 uppercase tracking-wider"><Star className="w-3 h-3" /> Default</span>}
                                 </div>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto w-full sm:w-auto mt-2 sm:mt-0">
+                            <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto mt-2 sm:mt-0 z-10">
                               {!resume.isDefault && (
-                                <button onClick={() => updateResumeMetaMut.mutate({ id: resume._id, data: { isDefault: true } })} disabled={updateResumeMetaMut.isPending} className="p-2 bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-500 rounded-xl shadow-sm transition-colors text-xs font-bold" title="Set as Default">
+                                <button onClick={() => updateResumeMetaMut.mutate({ id: resume._id, data: { isDefault: true } })} disabled={updateResumeMetaMut.isPending} className="px-4 py-2 bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-indigo-600 rounded-xl shadow-sm transition-all text-xs font-bold whitespace-nowrap" title="Set as Default">
                                   Make Default
                                 </button>
                               )}
-                              <a href={resume.resumeUrl || resume.url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none text-center px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-2"><Download className="w-4 h-4" /> Download</a>
-                              <button onClick={() => { if(window.confirm('Delete this resume?')) deleteResumeMut.mutate(resume._id) }} className="p-2 bg-white border border-slate-200 hover:bg-red-50 text-red-500 rounded-xl shadow-sm transition-colors"><Trash2 className="w-5 h-5" /></button>
+                              <a href={resume.resumeUrl || resume.url} target="_blank" rel="noreferrer" className="p-2 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600 rounded-xl shadow-sm transition-all flex items-center justify-center" title="Download">
+                                <Download className="w-4 h-4" />
+                              </a>
+                              <button onClick={() => { if(window.confirm('Delete this resume?')) deleteResumeMut.mutate(resume._id) }} className="p-2 bg-white border border-slate-200 hover:border-red-200 hover:bg-red-50 text-red-500 rounded-xl shadow-sm transition-all flex items-center justify-center" title="Delete">
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
                         ))}
+                      </div>
+                    )}
+
+                    {hasResumeSuggestions && (
+                      <div className="mt-8 border-t border-slate-100 pt-6">
+                        <div className="flex items-start justify-between gap-4 mb-4">
+                          <div>
+                            <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                              <Sparkles className="w-4 h-4 text-indigo-600" /> Extracted from resume
+                            </h3>
+                            <p className="text-xs text-slate-500 font-medium mt-1">
+                              Review these drafts, edit anything needed, then add them to your profile.
+                            </p>
+                          </div>
+                          {parsedResume?.fileName && <span className="hidden sm:inline-flex text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-full px-3 py-1">{parsedResume.fileName}</span>}
+                        </div>
+
+                        {(extractedLinks.github || extractedLinks.linkedin || extractedLinks.portfolio) && (
+                          <div className="mb-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2"><LinkIcon className="w-4 h-4 text-indigo-600" /> Profile Links</h4>
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                {[extractedLinks.github, extractedLinks.linkedin, extractedLinks.portfolio].filter(Boolean).map((url) => (
+                                  <span key={url} className="max-w-full truncate px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600">{url}</span>
+                                ))}
+                              </div>
+                            </div>
+                            <button onClick={() => openExtractedLinks(extractedLinks)} className="shrink-0 px-3 py-2 rounded-xl bg-white border border-indigo-100 text-indigo-700 text-xs font-bold hover:bg-indigo-50">Review Links</button>
+                          </div>
+                        )}
+
+                        <div className="space-y-6">
+                          <DraftSlider 
+                            title="Education" 
+                            icon={GraduationCap} 
+                            iconColor="text-purple-600"
+                            items={extractedEducation}
+                            renderItem={(item, idx, handleNext) => (
+                              <div className="group p-5 rounded-[1.25rem] border-y border-r border-l-4 border-slate-200/80 border-l-purple-500 bg-white shadow-sm hover:shadow-md transition-all duration-300 relative flex flex-col justify-between min-h-[140px]">
+                                <div className="flex items-start gap-3 mb-4">
+                                  <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600 shadow-sm"><GraduationCap className="w-5 h-5" /></div>
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="font-black text-slate-900 text-sm line-clamp-2 mb-0.5">{item.degree || 'Education draft'}</h4>
+                                    <p className="text-xs font-bold text-slate-500 line-clamp-2">{item.institution || item.rawText}</p>
+                                  </div>
+                                </div>
+                                <div className="flex justify-end mt-auto pt-2 gap-2">
+                                  <button onClick={handleNext} className="px-4 py-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all text-xs font-bold">Skip</button>
+                                  <button onClick={() => openExtractedEducation(item)} className="px-4 py-2 rounded-full bg-slate-50 text-slate-700 hover:bg-purple-600 hover:text-white hover:shadow-md hover:shadow-purple-500/20 transition-all text-xs font-bold flex items-center gap-1">
+                                    Review <ChevronRight className="w-3.5 h-3.5 opacity-50 transition-all" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          />
+
+                          <DraftSlider 
+                            title="Experience" 
+                            icon={Briefcase} 
+                            iconColor="text-indigo-600"
+                            items={extractedExperience}
+                            renderItem={(item, idx, handleNext) => (
+                              <div className="group p-5 rounded-[1.25rem] border-y border-r border-l-4 border-slate-200/80 border-l-indigo-500 bg-white shadow-sm hover:shadow-md transition-all duration-300 relative flex flex-col justify-between min-h-[140px]">
+                                <div className="flex items-start gap-3 mb-4">
+                                  <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 shadow-sm"><Briefcase className="w-5 h-5" /></div>
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="font-black text-slate-900 text-sm line-clamp-2 mb-0.5">{item.position || 'Experience draft'}</h4>
+                                    <p className="text-xs font-bold text-slate-500 line-clamp-2">{item.company || item.rawText}</p>
+                                  </div>
+                                </div>
+                                <div className="flex justify-end mt-auto pt-2 gap-2">
+                                  <button onClick={handleNext} className="px-4 py-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all text-xs font-bold">Skip</button>
+                                  <button onClick={() => openExtractedExperience(item)} className="px-4 py-2 rounded-full bg-slate-50 text-slate-700 hover:bg-indigo-600 hover:text-white hover:shadow-md hover:shadow-indigo-500/20 transition-all text-xs font-bold flex items-center gap-1">
+                                    Review <ChevronRight className="w-3.5 h-3.5 opacity-50 transition-all" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          />
+
+                          <DraftSlider 
+                            title="Projects" 
+                            icon={FolderGit2} 
+                            iconColor="text-emerald-600"
+                            items={extractedProjects}
+                            renderItem={(item, idx, handleNext) => (
+                              <div className="group p-5 rounded-[1.25rem] border-y border-r border-l-4 border-slate-200/80 border-l-emerald-500 bg-white shadow-sm hover:shadow-md transition-all duration-300 relative flex flex-col justify-between min-h-[140px]">
+                                <div className="flex items-start gap-3 mb-4">
+                                  <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 shadow-sm"><FolderGit2 className="w-5 h-5" /></div>
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="font-black text-slate-900 text-sm line-clamp-2 mb-0.5">{item.title || 'Project draft'}</h4>
+                                    <p className="text-xs font-bold text-slate-500 line-clamp-2">{item.techStack?.join(', ') || item.description || item.rawText}</p>
+                                  </div>
+                                </div>
+                                <div className="flex justify-end mt-auto pt-2 gap-2">
+                                  <button onClick={handleNext} className="px-4 py-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all text-xs font-bold">Skip</button>
+                                  <button onClick={() => openExtractedProject(item)} className="px-4 py-2 rounded-full bg-slate-50 text-slate-700 hover:bg-emerald-600 hover:text-white hover:shadow-md hover:shadow-emerald-500/20 transition-all text-xs font-bold flex items-center gap-1">
+                                    Review <ChevronRight className="w-3.5 h-3.5 opacity-50 transition-all" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          />
+
+                          <DraftSlider 
+                            title="Skills" 
+                            icon={Code} 
+                            iconColor="text-blue-600"
+                            items={extractedSkills}
+                            renderItem={(skillName, idx, handleNext) => (
+                              <div className="group p-5 rounded-[1.25rem] border-y border-r border-l-4 border-slate-200/80 border-l-blue-500 bg-white shadow-sm hover:shadow-md transition-all duration-300 relative flex flex-col justify-between min-h-[140px]">
+                                <div className="flex items-start gap-3 mb-4">
+                                  <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 shadow-sm"><Code className="w-5 h-5" /></div>
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="font-black text-slate-900 text-sm line-clamp-2 mb-0.5">{skillName || 'Skill draft'}</h4>
+                                    <p className="text-xs font-bold text-slate-500 line-clamp-2">Extracted Skill</p>
+                                  </div>
+                                </div>
+                                <div className="flex justify-end mt-auto pt-2 gap-2">
+                                  <button onClick={handleNext} className="px-4 py-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-all text-xs font-bold">Skip</button>
+                                  <button onClick={() => openExtractedSkill(skillName)} className="px-4 py-2 rounded-full bg-slate-50 text-slate-700 hover:bg-blue-600 hover:text-white hover:shadow-md hover:shadow-blue-500/20 transition-all text-xs font-bold flex items-center gap-1">
+                                    Review <ChevronRight className="w-3.5 h-3.5 opacity-50 transition-all" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          />
+                        </div>
                       </div>
                     )}
 

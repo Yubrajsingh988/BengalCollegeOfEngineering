@@ -4,7 +4,7 @@ Same structure as all other agents.
 """
 import asyncio
 import json
-from app.providers.gemini_provider import generate
+from app.providers.ai_provider import generate
 from app.prompts.community_recommend import SYSTEM_PROMPT
 from app.schemas.response import AIResponse
 from app.utils.parsing import extract_json

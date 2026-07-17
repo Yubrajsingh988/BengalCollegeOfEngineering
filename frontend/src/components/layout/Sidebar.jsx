@@ -121,16 +121,19 @@ export default function Sidebar({ collapsed, onClose }) {
 
         {/* User Profile Bottom */}
         <div className="px-3 py-3 border-t border-slate-200/80">
-          <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-100 to-blue-100 flex items-center justify-center flex-shrink-0 text-primary-800 font-bold text-sm border border-primary-200/60">
-              {user?.fullName?.charAt(0)?.toUpperCase() || '?'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-semibold text-slate-800 truncate">{user?.fullName || 'User'}</p>
-            </div>
+          <div className="flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors">
+            <NavLink to="/profile" className="flex items-center gap-2 flex-1 min-w-0 group">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-100 to-blue-100 flex items-center justify-center flex-shrink-0 text-primary-800 font-bold text-sm border border-primary-200/60 group-hover:shadow-md transition-all">
+                {user?.fullName?.charAt(0)?.toUpperCase() || '?'}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-semibold text-slate-800 truncate">{user?.fullName || 'User'}</p>
+                <p className="text-[10px] text-slate-500 font-medium group-hover:text-primary-600 transition-colors">View Profile</p>
+              </div>
+            </NavLink>
             <button
               onClick={logout}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all flex-shrink-0"
               title="Logout"
             >
               <LogOut className="w-4 h-4" />

@@ -16,7 +16,11 @@ const EMPTY_PARSE_RESULT = {
   skills: [],
   highConfidenceSkills: [],
   lowConfidenceSkills: [],
-  detailedSkills: []
+  detailedSkills: [],
+  extractedLinks: {},
+  extractedEducation: [],
+  extractedExperience: [],
+  extractedProjects: []
 };
 
 const parseWithFallback = async (filePath, meta) => {
@@ -37,39 +41,12 @@ const mapParseResultToResumeFields = (parseResult) => ({
   extractedSkills: parseResult.skills || [],
   highConfidenceSkills: parseResult.highConfidenceSkills || [],
   lowConfidenceSkills: parseResult.lowConfidenceSkills || [],
-  skillDetails: parseResult.detailedSkills || []
+  skillDetails: parseResult.detailedSkills || [],
+  extractedLinks: parseResult.extractedLinks || {},
+  extractedEducation: parseResult.extractedEducation || [],
+  extractedExperience: parseResult.extractedExperience || [],
+  extractedProjects: parseResult.extractedProjects || []
 });
-
-const autoSyncExtractedSkills = async (userId, skillNames = []) => {
-  const candidateNames = (skillNames || []).filter(
-    (name) => typeof name === "string" && name.trim().length > 0
-  );
-
-  if (candidateNames.length === 0) {
-    const syncResult = await syncUserIntelligence(userId);
-    return { syncResult, autoAddedSkills: [], skillsSkippedExisting: [] };
-  }
-
-  try {
-    const bulkResult = await addSkillsBulk(userId, candidateNames, { source: "resume" });
-    return {
-      syncResult: {
-        totalCompletion: bulkResult.data.completion,
-        recommendationEnabled: bulkResult.data.recommendationEnabled
-      },
-      autoAddedSkills: bulkResult.data.added,
-      skillsSkippedExisting: bulkResult.data.skippedExisting
-    };
-  } catch (err) {
-    logger.error("Auto-adding resume-extracted skills failed, resume upload still succeeds", {
-      module: "Resume",
-      userId,
-      error: err.message
-    });
-    const syncResult = await syncUserIntelligence(userId);
-    return { syncResult, autoAddedSkills: [], skillsSkippedExisting: [] };
-  }
-};
 
 // Small shared helper so uploadResume and replaceResume notify the
 // exact same way — one place to change if the event logic ever changes.
@@ -123,10 +100,10 @@ const uploadResume = async (userId, file) => {
       isDefault: true,
       parsedAt: parseStatus === "completed" ? new Date() : null
     });
-    const { syncResult, autoAddedSkills, skillsSkippedExisting } = await autoSyncExtractedSkills(
-      userId,
-      parseResult.skills
-    );
+    
+    const syncResult = await syncUserIntelligence(userId);
+    const autoAddedSkills = [];
+    const skillsSkippedExisting = [];
 
     // Notify AFTER everything has actually succeeded and been saved —
     // never before, and never in a way that can affect the response below.
@@ -141,6 +118,10 @@ const uploadResume = async (userId, file) => {
         highConfidenceSkills: parseResult.highConfidenceSkills || [],
         lowConfidenceSkills: parseResult.lowConfidenceSkills || [],
         skillDetails: parseResult.detailedSkills || [],
+        extractedLinks: parseResult.extractedLinks || {},
+        extractedEducation: parseResult.extractedEducation || [],
+        extractedExperience: parseResult.extractedExperience || [],
+        extractedProjects: parseResult.extractedProjects || [],
         autoAddedSkills,
         skillsSkippedExisting,
         resumeVersion: nextVersion,
@@ -188,14 +169,18 @@ const replaceResume = async (resumeId, userId, file) => {
     existing.highConfidenceSkills = mappedFields.highConfidenceSkills;
     existing.lowConfidenceSkills = mappedFields.lowConfidenceSkills;
     existing.skillDetails = mappedFields.skillDetails;
+    existing.extractedLinks = mappedFields.extractedLinks;
+    existing.extractedEducation = mappedFields.extractedEducation;
+    existing.extractedExperience = mappedFields.extractedExperience;
+    existing.extractedProjects = mappedFields.extractedProjects;
     existing.parseStatus = parseStatus;
     existing.parsedAt = parseStatus === "completed" ? new Date() : null;
     existing.resumeVersion = (existing.resumeVersion || 1) + 1;
     await existing.save();
-    const { syncResult, autoAddedSkills, skillsSkippedExisting } = await autoSyncExtractedSkills(
-      userId,
-      parseResult.skills
-    );
+    
+    const syncResult = await syncUserIntelligence(userId);
+    const autoAddedSkills = [];
+    const skillsSkippedExisting = [];
 
     // Same rule as uploadResume: notify only after the save succeeded.
     await notifyResumeOutcome(userId, existing._id, parseStatus);
@@ -205,6 +190,14 @@ const replaceResume = async (resumeId, userId, file) => {
       message: "Resume replaced successfully",
       data: {
         resume: existing,
+        extractedSkills: parseResult.skills || [],
+        highConfidenceSkills: parseResult.highConfidenceSkills || [],
+        lowConfidenceSkills: parseResult.lowConfidenceSkills || [],
+        skillDetails: parseResult.detailedSkills || [],
+        extractedLinks: parseResult.extractedLinks || {},
+        extractedEducation: parseResult.extractedEducation || [],
+        extractedExperience: parseResult.extractedExperience || [],
+        extractedProjects: parseResult.extractedProjects || [],
         autoAddedSkills,
         skillsSkippedExisting,
         completion: syncResult.totalCompletion,

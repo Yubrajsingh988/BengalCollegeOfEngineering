@@ -138,6 +138,7 @@ const PostActions = ({ post }) => {
 
           <button aria-label="Share" className="flex items-center gap-1.5 text-slate-600 hover:text-indigo-600 group transition-colors px-2 py-1.5 rounded-lg hover:bg-slate-50">
             <Share2 className="w-[22px] h-[22px]" />
+            <span className="font-semibold text-[13px] hidden sm:inline">Share</span>
           </button>
         </div>
 

@@ -148,7 +148,22 @@ const buildSearchProfile = async (userId) => {
   const projectSkills = normalizeKeywords(
     publicProjects.flatMap((project) => [...(project.techStack || []), ...(project.skillsExtracted || [])])
   );
-  const resumeSkills = normalizeKeywords(resume ? resume.extractedSkills : []);
+  const resumeParsedSkills = resume ? normalizeSkillList([
+    ...(resume.extractedExperience || []).flatMap((item) => item.skills || []),
+    ...(resume.extractedProjects || []).flatMap((item) => item.techStack || [])
+  ]) : [];
+  const resumeSkills = normalizeKeywords(resume ? [
+    ...(resume.extractedSkills || []),
+    ...resumeParsedSkills
+  ] : []);
+  const resumeStructuredKeywords = normalizeKeywords(resume ? [
+    resume.extractedLinks?.github,
+    resume.extractedLinks?.linkedin,
+    resume.extractedLinks?.portfolio,
+    ...(resume.extractedEducation || []).flatMap((item) => [item.institution, item.degree, item.branch]),
+    ...(resume.extractedExperience || []).flatMap((item) => [item.company, item.position]),
+    ...(resume.extractedProjects || []).flatMap((item) => [item.title, item.githubUrl, item.demoUrl])
+  ] : []);
 
   const mergedSkills = normalizeSkillList([
     ...profileSkills,
@@ -210,6 +225,7 @@ const buildSearchProfile = async (userId) => {
     profile?.currentRole,
     profile?.location,
     ...companies,
+    ...resumeStructuredKeywords,
     ...mergedSkills
   ]);
 

@@ -91,7 +91,8 @@ const env = {
   },
   ai: {
     serviceUrl: process.env.AI_SERVICE_URL,
-    internalKey: process.env.AI_SERVICE_INTERNAL_KEY
+    internalKey: process.env.AI_SERVICE_INTERNAL_KEY,
+    timeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS) || 15000
   }
 };
 

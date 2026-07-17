@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getRecommendedJobs } from '../../../api/recommendation.api';
 import JobMatchCard from '../components/JobMatchCard';
@@ -12,11 +12,14 @@ export default function RecommendedJobsTab({ passMetaToParent, onApplyClick }) {
 
   const { data, isPending, isRefetching, refetch } = useQuery({
     queryKey: ['recommended-jobs', { page, minScore, refreshKey }],
-    queryFn: () => getRecommendedJobs({ page, limit: 10, minScore, refresh: refreshKey > 0 }),
-    onSuccess: (res) => {
-      if (res?.meta && passMetaToParent) passMetaToParent(res.meta, res.data?.jobs || []);
-    }
+    queryFn: () => getRecommendedJobs({ page, limit: 10, minScore, refresh: refreshKey > 0 })
   });
+
+  useEffect(() => {
+    if (data?.meta && passMetaToParent) {
+      passMetaToParent(data.meta, data.data?.jobs || []);
+    }
+  }, [data, passMetaToParent]);
 
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);

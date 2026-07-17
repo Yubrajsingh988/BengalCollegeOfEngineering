@@ -5,7 +5,7 @@ asyncio.to_thread, safe JSON extraction, validated through AIResponse.
 """
 import asyncio
 import json
-from app.providers.gemini_provider import generate
+from app.providers.ai_provider import generate
 from app.prompts.learning_path import SYSTEM_PROMPT
 from app.schemas.response import AIResponse
 from app.utils.parsing import extract_json

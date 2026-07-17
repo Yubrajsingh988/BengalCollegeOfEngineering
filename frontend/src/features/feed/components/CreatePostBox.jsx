@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useCreatePost } from "../hooks/useCreatePost";
 import AttachmentUploader from "./AttachmentUploader";
-import { Send, Image as ImageIcon, Globe, Lock, Megaphone, Sparkles, ChevronDown } from "lucide-react";
+import { Send, Image as ImageIcon, Globe, Lock, Megaphone, Sparkles, ChevronDown, Camera, BarChart2, Calendar as CalendarIcon, Briefcase, FileText } from "lucide-react";
 import { useAuth } from "../../../hooks/useAuth";
 
 const POST_TYPES = [
@@ -73,12 +73,27 @@ const CreatePostBox = () => {
             maxLength={3000}
             rows={1}
             className="w-full bg-transparent resize-none border-none focus:ring-0 p-0 text-slate-800 placeholder:text-slate-500 text-sm outline-none overflow-hidden"
-            placeholder="What's on your mind?"
+            placeholder={`What's on your mind, ${user?.fullName?.split(' ')[0] || 'there'}?`}
           />
-          <label htmlFor="file-upload" className="cursor-pointer text-slate-500 hover:text-slate-600 transition-colors flex-shrink-0">
-            <ImageIcon className="w-5 h-5" />
-          </label>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 px-1 mb-3 pb-1 border-b border-slate-100">
+        <label htmlFor="file-upload" className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition-colors font-medium shadow-sm">
+          <Camera className="w-4 h-4 text-slate-500" /> Photo
+        </label>
+        <button type="button" onClick={() => setType('text')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition-colors font-medium shadow-sm">
+          <BarChart2 className="w-4 h-4 text-slate-500" /> Poll
+        </button>
+        <button type="button" onClick={() => {}} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition-colors font-medium shadow-sm">
+          <CalendarIcon className="w-4 h-4 text-slate-500" /> Event
+        </button>
+        <button type="button" onClick={() => setType('resource')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition-colors font-medium shadow-sm">
+          <Briefcase className="w-4 h-4 text-slate-500" /> Job
+        </button>
+        <button type="button" onClick={() => setType('document')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition-colors font-medium shadow-sm">
+          <FileText className="w-4 h-4 text-slate-500" /> Article
+        </button>
       </div>
       
       {attachments.length > 0 && (

@@ -1,6 +1,6 @@
 import { formatDistanceToNow } from "date-fns";
 import PostActions from "./PostActions";
-import { MoreHorizontal, FileText, Film, Globe, Lock, Pin, Sparkles, Megaphone, Users } from "lucide-react";
+import { MoreHorizontal, FileText, Film, Globe, Lock, Pin, Sparkles, Megaphone, Users, Download } from "lucide-react";
 import { useAuth } from "../../../hooks/useAuth";
 
 const badgeForPost = (post) => {
@@ -17,7 +17,7 @@ const PostCard = ({ post }) => {
   const { user } = useAuth();
   const badge = badgeForPost(post);
   const BadgeIcon = badge.icon;
-  const authorName = post.authorId?.username || post.author?.username || "Unknown User";
+  const authorName = post.authorId?.profileId?.fullName || post.authorId?.profile?.fullName || post.authorId?.username || post.author?.username || "Unknown User";
   const role = post.authorId?.role || post.author?.role || "";
   const canShowAdminTools = ["admin", "faculty"].includes(user?.role);
   const isModerated = post.status === "hidden" || post.moderationStatus === "blocked";
@@ -29,29 +29,29 @@ const PostCard = ({ post }) => {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-lg overflow-hidden border border-slate-200">
-            {post.authorId?.avatar || post.author?.avatar ? (
-              <img loading="lazy" src={post.authorId?.avatar || post.author?.avatar} alt={authorName} className="w-full h-full object-cover" />
+            {post.authorId?.profileId?.avatar || post.authorId?.avatar || post.author?.avatar ? (
+              <img loading="lazy" src={post.authorId?.profileId?.avatar || post.authorId?.avatar || post.author?.avatar} alt={authorName} className="w-full h-full object-cover" />
             ) : (
               authorName.charAt(0).toUpperCase()
             )}
           </div>
           <div className="min-w-0 flex-1 flex flex-col justify-center">
             <div className="flex items-center gap-1.5 flex-wrap leading-tight">
-              <p className="font-bold text-slate-900 text-[14px] hover:underline cursor-pointer">{authorName}</p>
-              {role && <span className="text-[13px] text-slate-500 truncate capitalize">• {role}</span>}
+              <p className="font-bold text-slate-900 text-[15px] hover:underline cursor-pointer">{authorName}</p>
               <span className="text-[13px] text-slate-500">• {post.createdAt ? formatDistanceToNow(new Date(post.createdAt)) : "now"}</span>
-              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider ml-1 ${badge.className}`}>
+              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ml-1 ${badge.className}`}>
                 <BadgeIcon className="w-3 h-3" />
                 {badge.label}
               </span>
             </div>
+            <p className="text-[12px] text-slate-500 truncate mt-0.5">
+              {post.authorId?.profileId?.headline || post.authorId?.profile?.headline || post.author?.profile?.headline || post.authorId?.jobTitle || post.author?.jobTitle || (role ? role.charAt(0).toUpperCase() + role.slice(1) : "BCET Connect Member")}
+            </p>
           </div>
         </div>
-        {canShowAdminTools && (post.isPinned || post.isCommunityPost || post.isRecommendation) && (
-          <button aria-label="More options" className="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
-            <MoreHorizontal className="w-5 h-5" />
-          </button>
-        )}
+        <button aria-label="More options" className="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors flex-shrink-0">
+          <MoreHorizontal className="w-5 h-5" />
+        </button>
       </div>
 
       {post.isRecommendation && (
@@ -109,13 +109,16 @@ const PostCard = ({ post }) => {
                   className="w-full h-auto max-h-[500px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
                 />
               ) : (
-                <div className="p-4 flex items-center gap-3 cursor-pointer hover:bg-slate-100 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600">
+                <div className="p-3 flex items-center gap-3 cursor-pointer bg-slate-50 border border-slate-100 rounded-xl hover:bg-slate-100 transition-colors">
+                  <div className="w-10 h-10 rounded-xl bg-red-500 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
                     {a.type === "video" ? <Film className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 truncate">{a.originalName || "Attachment"}</p>
-                    {a.size && <p className="text-xs text-slate-500">{(a.size / 1024 / 1024).toFixed(2)} MB</p>}
+                    <p className="text-[13px] font-bold text-slate-900 truncate">{a.originalName || "Attachment"}</p>
+                    {a.size && <p className="text-[11px] text-slate-500 font-medium">PDF • {(a.size / 1024 / 1024).toFixed(2)} MB</p>}
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 flex-shrink-0">
+                    <Download className="w-4 h-4" />
                   </div>
                 </div>
               )}
@@ -127,7 +130,7 @@ const PostCard = ({ post }) => {
       {post.tags?.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-4">
           {post.tags.map((tag) => (
-            <span key={tag} className="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-md">
+            <span key={tag} className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
               #{tag}
             </span>
           ))}

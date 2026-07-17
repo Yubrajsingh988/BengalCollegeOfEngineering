@@ -62,7 +62,11 @@ const buildUIP = async (userId) => {
     projectScore: project.projectScore
   }));
 
-  const resumeSkills = resume ? resume.extractedSkills : [];
+  const resumeSkills = resume ? [
+    ...(resume.extractedSkills || []),
+    ...(resume.extractedExperience || []).flatMap((item) => item.skills || []),
+    ...(resume.extractedProjects || []).flatMap((item) => item.techStack || [])
+  ] : [];
 
   const profileCompletion = profile ? profile.profileCompletion : 0;
   const recommendationReady = profileCompletion >= 60;
@@ -85,6 +89,10 @@ const buildUIP = async (userId) => {
     experience: experienceSummary,
     projects: projectSummary,
     resumeSkills,
+    resumeExtractedLinks: resume?.extractedLinks || {},
+    resumeExtractedEducation: resume?.extractedEducation || [],
+    resumeExtractedExperience: resume?.extractedExperience || [],
+    resumeExtractedProjects: resume?.extractedProjects || [],
     metrics,
     generatedAt: new Date()
   };

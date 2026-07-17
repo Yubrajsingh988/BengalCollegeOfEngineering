@@ -6,13 +6,9 @@
 // confidence/category data upload response ke baad hamesha ke liye
 // discard ho jaata tha, kabhi Search/Recommendation tak nahi pahuchta tha.
 //
-// REMOVED: extractedEducation/extractedExperience/extractedProjects —
-// verified (grep se) ki inko poore codebase mein kahin likha ya padha
-// nahi jaata. Parser in sab ko extract karta hi nahi (sirf skills +
-// sections nikalta hai), isliye ye fields hamesha khali the aur
-// misleading the ki "resume se education/experience bhi extract hota
-// hai" — jabki hota hi nahi. Jab parser ye capability laayega, tab
-// dobara add karna.
+// UPGRADED: parser now also persists extracted links, education,
+// experience, and projects as reviewable suggestions. These fields do not
+// auto-create profile records; users/services can decide what to accept.
 
 const mongoose = require("mongoose");
 
@@ -33,8 +29,62 @@ const skillDetailSchema = new mongoose.Schema(
   {
     skill: { type: String, trim: true, lowercase: true, required: true },
     category: { type: String, trim: true, lowercase: true, default: "uncategorized" },
-    confidenceLevel: { type: String, enum: ["High", "Low"], default: "Low" },
+    confidenceLevel: { type: String, enum: ["High", "Medium", "Low"], default: "Low" },
     confidenceScore: { type: Number, min: 0, max: 100, default: 0 }
+  },
+  { _id: false }
+);
+
+const extractedLinksSchema = new mongoose.Schema(
+  {
+    emails: [{ type: String, trim: true, lowercase: true }],
+    phones: [{ type: String, trim: true }],
+    urls: [{ type: String, trim: true }],
+    github: { type: String, trim: true, default: "" },
+    linkedin: { type: String, trim: true, default: "" },
+    portfolio: { type: String, trim: true, default: "" }
+  },
+  { _id: false }
+);
+
+const extractedEducationSchema = new mongoose.Schema(
+  {
+    institution: { type: String, trim: true, default: "" },
+    degree: { type: String, trim: true, default: "" },
+    branch: { type: String, trim: true, default: "" },
+    educationLevel: { type: String, trim: true, default: "other" },
+    startYear: { type: Number, default: null },
+    endYear: { type: Number, default: null },
+    current: { type: Boolean, default: false },
+    grade: { type: Number, default: null },
+    rawText: { type: String, default: "" }
+  },
+  { _id: false }
+);
+
+const extractedExperienceSchema = new mongoose.Schema(
+  {
+    company: { type: String, trim: true, default: "" },
+    position: { type: String, trim: true, default: "" },
+    startDateText: { type: String, trim: true, default: "" },
+    endDateText: { type: String, trim: true, default: "" },
+    currentlyWorking: { type: Boolean, default: false },
+    description: { type: String, default: "" },
+    highlights: [{ type: String, trim: true }],
+    skills: [{ type: String, trim: true, lowercase: true }],
+    rawText: { type: String, default: "" }
+  },
+  { _id: false }
+);
+
+const extractedProjectSchema = new mongoose.Schema(
+  {
+    title: { type: String, trim: true, default: "" },
+    description: { type: String, default: "" },
+    techStack: [{ type: String, trim: true, lowercase: true }],
+    githubUrl: { type: String, trim: true, default: "" },
+    demoUrl: { type: String, trim: true, default: "" },
+    rawText: { type: String, default: "" }
   },
   { _id: false }
 );
@@ -103,6 +153,13 @@ const resumeSchema = new mongoose.Schema(
     highConfidenceSkills: [{ type: String, trim: true, lowercase: true }],
     lowConfidenceSkills: [{ type: String, trim: true, lowercase: true }],
     skillDetails: { type: [skillDetailSchema], default: [] },
+
+    // Parser suggestions extracted from the resume. These are persisted
+    // for review and AI context; they do not auto-create profile records.
+    extractedLinks: { type: extractedLinksSchema, default: () => ({}) },
+    extractedEducation: { type: [extractedEducationSchema], default: [] },
+    extractedExperience: { type: [extractedExperienceSchema], default: [] },
+    extractedProjects: { type: [extractedProjectSchema], default: [] },
 
     // Reserved for future — parser abhi ATS scoring nahi karta, lekin
     // field rakhne se model badalna nahi padega jab feature aayega.

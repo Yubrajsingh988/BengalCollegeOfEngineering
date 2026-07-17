@@ -10,7 +10,7 @@ reaching the frontend.
 """
 import asyncio
 import json
-from app.providers.gemini_provider import generate
+from app.providers.ai_provider import generate
 from app.prompts.career_insight import SYSTEM_PROMPT
 from app.schemas.insight_response import InsightResponse
 from app.utils.parsing import extract_json

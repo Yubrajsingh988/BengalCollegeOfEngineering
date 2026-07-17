@@ -6,6 +6,11 @@ registerContextProvider("resume", async (userId) => {
   if (!resume) return null;
   return {
     skills: resume.highConfidenceSkills?.length ? resume.highConfidenceSkills : resume.extractedSkills,
+    skillDetails: resume.skillDetails || [],
+    links: resume.extractedLinks || {},
+    education: resume.extractedEducation || [],
+    experience: resume.extractedExperience || [],
+    projects: resume.extractedProjects || [],
     atsScore: resume.atsScore
   };
 });

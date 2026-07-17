@@ -168,7 +168,11 @@ const getFeed = async (userId, { cursor, limit = PAGINATION.DEFAULT_LIMIT } = {}
     ? await FeedPost.find(buildPostFilter(authorIds, null, { isPinned: true }))
       .sort({ pinnedAt: -1, _id: -1 })
       .limit(pinnedLimit)
-      .populate("authorId", "username role")
+      .populate({
+        path: "authorId",
+        select: "username role profileId",
+        populate: { path: "profileId", select: "headline avatar fullName" }
+      })
       .lean()
     : [];
 
@@ -177,7 +181,11 @@ const getFeed = async (userId, { cursor, limit = PAGINATION.DEFAULT_LIMIT } = {}
     ? await FeedPost.find(buildPostFilter(authorIds, cursor, { isPinned: { $ne: true } }))
       .sort({ _id: -1 })
       .limit(remaining)
-      .populate("authorId", "username role")
+      .populate({
+        path: "authorId",
+        select: "username role profileId",
+        populate: { path: "profileId", select: "headline avatar fullName" }
+      })
       .lean()
     : [];
 
@@ -212,7 +220,11 @@ const getFeed = async (userId, { cursor, limit = PAGINATION.DEFAULT_LIMIT } = {}
 
 const getPostById = async (viewerId, viewerRole, postId) => {
   const post = await FeedPost.findOne({ _id: postId, ...ACTIVE_VISIBLE_FILTER })
-    .populate("authorId", "username role")
+    .populate({
+      path: "authorId",
+      select: "username role profileId",
+      populate: { path: "profileId", select: "headline avatar fullName" }
+    })
     .lean();
   if (!post) throw ApiError.notFound("Post not found");
   if (!isFeedAdmin(viewerRole) && !(await canViewPost(viewerId, post))) {
@@ -229,7 +241,11 @@ const getUserPosts = async (viewerId, viewerRole, targetUserId, { cursor, limit 
   const posts = await FeedPost.find(filter)
     .sort({ _id: -1 })
     .limit(pageSize)
-    .populate("authorId", "username role")
+    .populate({
+      path: "authorId",
+      select: "username role profileId",
+      populate: { path: "profileId", select: "headline avatar fullName" }
+    })
     .lean();
 
   const visiblePosts = isFeedAdmin(viewerRole) ? posts : await filterVisiblePosts(viewerId, posts);

@@ -5,7 +5,7 @@ handled before calling Gemini at all (no context, nothing for the model to
 work with — no point spending a Gemini call on it).
 """
 import asyncio
-from app.providers.gemini_provider import generate
+from app.providers.ai_provider import generate
 from app.prompts.search_intent import SYSTEM_PROMPT
 from app.schemas.response import AIResponse
 from app.utils.parsing import extract_json

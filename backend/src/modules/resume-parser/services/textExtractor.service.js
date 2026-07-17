@@ -58,12 +58,13 @@ const splitIntoLines = (text) => {
 };
 
 const RESUME_SECTION_PATTERNS = {
-  skills: /^(technical\s+)?skills?(set)?([\s/&,]+(technologies|tech\s+stack))?:?$/i,
-  experience: /^(work\s+)?experience:?$/i,
+  skills: /^(technical\s+)?skills?(set)?([\s/&,]+(technologies|tech\s+stack|tools))?:?$/i,
+  experience: /^((work|professional|industry|internship)\s+)?experience:?$/i,
   education: /^education:?$/i,
-  projects: /^projects?:?$/i,
-  certifications: /^certifications?:?$/i,
-  summary: /^(summary|objective|profile):?$/i
+  projects: /^(academic\s+|personal\s+)?projects?:?$/i,
+  certifications: /^(certifications?|licenses?|achievements|awards):?$/i,
+  summary: /^(summary|objective|profile|about\s+me):?$/i,
+  links: /^(links?|profiles?|social\s+links?|contact|contact\s+information):?$/i
 };
 
 const detectSections = (lines) => {

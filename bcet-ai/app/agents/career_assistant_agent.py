@@ -20,7 +20,7 @@ UPGRADED vs the earlier doc version:
 """
 import asyncio
 import json
-from app.providers.gemini_provider import generate
+from app.providers.ai_provider import generate
 from app.prompts.career_assistant import SYSTEM_PROMPT
 from app.schemas.response import AIResponse
 from app.utils.parsing import extract_json
