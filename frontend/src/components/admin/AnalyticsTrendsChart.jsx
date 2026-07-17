@@ -32,17 +32,13 @@ const AnalyticsTrendsChart = () => {
   const { data: response, isLoading, isError } = useQuery({
     queryKey: ['adminTrends', days, moduleFilter],
     queryFn: () => getAdminTrends(days, moduleFilter),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
   });
 
-  // response is already the { days, module, points } object returned by getAdminTrends
   const trendsData = response?.points || [];
 
   const chartData = useMemo(() => {
-    // Group by day for the chart
     const dayMap = {};
-    
-    // Also track module totals to find the most active module
     const moduleTotals = {};
 
     trendsData.forEach(point => {
@@ -53,7 +49,7 @@ const AnalyticsTrendsChart = () => {
       }
       dayMap[dateStr] += point.count;
 
-      if (point.module !== 'all') { // Skip tracking 'all' as a specific active module if backend returns it
+      if (point.module !== 'all') {
         moduleTotals[point.module] = (moduleTotals[point.module] || 0) + point.count;
       }
     });
@@ -84,10 +80,14 @@ const AnalyticsTrendsChart = () => {
         fill: true,
         label: 'Events Count',
         data: chartData.dataPoints,
-        borderColor: 'rgb(99, 102, 241)', // indigo-500
-        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+        borderColor: '#4f46e5', // indigo-600
+        backgroundColor: 'rgba(79, 70, 229, 0.1)',
         tension: 0.4,
-        pointBackgroundColor: 'rgb(99, 102, 241)',
+        pointBackgroundColor: '#4f46e5',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
       },
     ],
   };
@@ -96,24 +96,41 @@ const AnalyticsTrendsChart = () => {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: {
-        display: false,
-      },
+      legend: { display: false },
       tooltip: {
         mode: 'index',
         intersect: false,
+        backgroundColor: '#ffffff',
+        titleColor: '#5f728c',
+        bodyColor: '#102033',
+        borderColor: '#dbe3ef',
+        borderWidth: 1,
+        padding: 12,
+        boxPadding: 4,
       },
     },
     scales: {
       y: {
         beginAtZero: true,
         grid: {
-          color: '#f3f4f6', // gray-100
+          color: '#f1f5f9',
+          drawBorder: false,
+        },
+        ticks: {
+          color: '#5f728c',
+          font: { size: 12, family: "'Manrope', sans-serif" },
+          maxTicksLimit: 6,
         }
       },
       x: {
         grid: {
           display: false,
+          drawBorder: false,
+        },
+        ticks: {
+          color: '#5f728c',
+          font: { size: 12, family: "'Manrope', sans-serif" },
+          maxTicksLimit: 8,
         }
       }
     },
@@ -125,12 +142,11 @@ const AnalyticsTrendsChart = () => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+    <div className="w-full h-full flex flex-col bg-transparent">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Platform Activity Trends</h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Most active module: <span className="font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">{chartData.mostActiveModule}</span>
+          <p className="text-sm text-[#5f728c] font-medium">
+            Most active module: <span className="font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded ml-1">{chartData.mostActiveModule}</span>
           </p>
         </div>
         
@@ -138,7 +154,7 @@ const AnalyticsTrendsChart = () => {
           <select 
             value={moduleFilter}
             onChange={(e) => setModuleFilter(e.target.value)}
-            className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="border border-slate-200 rounded-xl px-3 py-1.5 text-sm font-semibold text-[#102033] bg-white focus:outline-none focus:border-indigo-500 shadow-sm"
           >
             <option value="all">All Modules</option>
             <option value="jobs">Jobs</option>
@@ -148,15 +164,15 @@ const AnalyticsTrendsChart = () => {
             <option value="events">Events</option>
           </select>
 
-          <div className="flex bg-gray-100 rounded-lg p-1">
+          <div className="flex bg-slate-100 border border-slate-200 rounded-xl p-1">
             {[7, 30, 90].map(d => (
               <button
                 key={d}
                 onClick={() => setDays(d)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                   days === d 
-                    ? 'bg-white text-indigo-700 shadow-sm' 
-                    : 'text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/50' 
+                    : 'text-[#5f728c] hover:text-[#102033]'
                 }`}
               >
                 {d}D
@@ -166,18 +182,18 @@ const AnalyticsTrendsChart = () => {
         </div>
       </div>
 
-      <div className="relative h-72 w-full">
+      <div className="relative h-72 w-full flex-1">
         {isLoading ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+          <div className="absolute inset-0 flex items-center justify-center bg-white/50 backdrop-blur-sm z-10 rounded-xl">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
           </div>
         ) : isError ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
-            <p className="text-red-500 text-sm">Failed to load chart data.</p>
+          <div className="absolute inset-0 flex items-center justify-center bg-white/50 backdrop-blur-sm z-10 rounded-xl">
+            <p className="text-red-500 font-medium text-sm">Failed to load chart data.</p>
           </div>
         ) : chartData.dataPoints.length === 0 ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
-            <p className="text-gray-500 text-sm">No activity recorded for this period.</p>
+          <div className="absolute inset-0 flex items-center justify-center bg-white/50 backdrop-blur-sm z-10 rounded-xl">
+            <p className="text-[#5f728c] font-medium text-sm">No activity recorded for this period.</p>
           </div>
         ) : null}
         
@@ -188,3 +204,4 @@ const AnalyticsTrendsChart = () => {
 };
 
 export default AnalyticsTrendsChart;
+

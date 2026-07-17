@@ -109,6 +109,13 @@ export default function LoginPage() {
       {/* ── Right Form Panel ── */}
       <div className="flex-1 flex flex-col justify-center items-center p-6 md:p-10 xl:p-14 relative z-10">
         
+        {/* Admin Login Link */}
+        <div className="absolute top-6 right-6 md:top-10 md:right-10">
+          <Link to="/admin/login" className="text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors bg-white/50 hover:bg-white backdrop-blur px-4 py-2 rounded-full border border-slate-200">
+            Admin Login
+          </Link>
+        </div>
+
         {/* Logo – mobile only */}
         <div className="md:hidden text-center mb-8 flex flex-col items-center">
           <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 mb-3">

@@ -6,22 +6,22 @@ import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const STATUS_COLORS = {
-  active: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  pending: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  suspended: 'bg-red-500/10 text-red-400 border-red-500/20',
-  rejected: 'bg-slate-500/10 text-slate-500 border-slate-500/20'
+  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  pending: 'bg-amber-50 text-amber-700 border-amber-200',
+  suspended: 'bg-red-50 text-red-700 border-red-200',
+  rejected: 'bg-slate-100 text-slate-700 border-slate-200'
 };
 
 const SUSPENSION_COLORS = {
-  temporary: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-  permanent: 'bg-red-500/20 text-red-400 border-red-500/30'
+  temporary: 'bg-orange-50 text-orange-700 border-orange-200',
+  permanent: 'bg-red-50 text-red-700 border-red-200'
 };
 
 const ROLE_COLORS = {
-  admin: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
-  faculty: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
-  alumni: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  student: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
+  admin: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  faculty: 'bg-violet-50 text-violet-700 border-violet-200',
+  alumni: 'bg-blue-50 text-blue-700 border-blue-200',
+  student: 'bg-cyan-50 text-cyan-700 border-cyan-200'
 };
 
 export default function UsersPage() {
@@ -80,10 +80,10 @@ export default function UsersPage() {
         className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
       >
         <div>
-          <h1 className="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+          <h1 className="text-3xl font-black text-[#102033]">
             User Management
           </h1>
-          <p className="text-slate-500 mt-2 font-medium">Manage platform users, roles, and account statuses.</p>
+          <p className="text-[#5f728c] mt-2 font-medium">Manage platform users, roles, and account statuses.</p>
         </div>
       </motion.div>
 
@@ -92,16 +92,16 @@ export default function UsersPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="bg-slate-800/50 backdrop-blur-xl p-4 rounded-2xl border border-white/10 flex flex-col md:flex-row gap-4"
+        className="bg-white p-4 rounded-[24px] border border-[#dbe3ef] flex flex-col md:flex-row gap-4 shadow-sm"
       >
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#5f728c]" />
           <input 
             type="text" 
             placeholder="Search by username, email or ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-slate-900/50 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
+            className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[#102033] placeholder-[#5f728c] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm"
           />
         </div>
         
@@ -109,7 +109,7 @@ export default function UsersPage() {
           <select 
             value={filters.role} 
             onChange={(e) => setFilters({...filters, role: e.target.value})}
-            className="bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none min-w-[140px]"
+            className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[#102033] font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 appearance-none min-w-[140px] shadow-sm"
           >
             <option value="">All Roles</option>
             <option value="student">Student</option>
@@ -121,7 +121,7 @@ export default function UsersPage() {
           <select 
             value={filters.accountStatus} 
             onChange={(e) => setFilters({...filters, accountStatus: e.target.value})}
-            className="bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none min-w-[140px]"
+            className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[#102033] font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 appearance-none min-w-[140px] shadow-sm"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -133,7 +133,7 @@ export default function UsersPage() {
           <select 
             value={filters.suspensionType} 
             onChange={(e) => setFilters({...filters, suspensionType: e.target.value})}
-            className="bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none min-w-[160px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[#102033] font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 appearance-none min-w-[160px] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             disabled={filters.accountStatus && filters.accountStatus !== 'suspended'}
           >
             <option value="">Any Suspension</option>
@@ -148,33 +148,33 @@ export default function UsersPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden shadow-xl"
+        className="bg-white rounded-[24px] border border-[#dbe3ef] overflow-hidden shadow-sm"
       >
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-white/5">
-            <thead className="bg-slate-900/50">
+          <table className="min-w-full divide-y divide-slate-100">
+            <thead className="bg-slate-50/50">
               <tr>
-                <th className="px-6 py-5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">User</th>
-                <th className="px-6 py-5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Role</th>
-                <th className="px-6 py-5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Suspension</th>
-                <th className="px-6 py-5 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+                <th className="px-6 py-5 text-left text-xs font-bold text-[#5f728c] uppercase tracking-wider">User</th>
+                <th className="px-6 py-5 text-left text-xs font-bold text-[#5f728c] uppercase tracking-wider">Role</th>
+                <th className="px-6 py-5 text-left text-xs font-bold text-[#5f728c] uppercase tracking-wider">Status</th>
+                <th className="px-6 py-5 text-left text-xs font-bold text-[#5f728c] uppercase tracking-wider">Suspension</th>
+                <th className="px-6 py-5 text-right text-xs font-bold text-[#5f728c] uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-100 bg-white">
               <AnimatePresence mode="popLayout">
                 {isLoading ? (
                   <tr>
                     <td colSpan="5" className="px-6 py-12 text-center">
-                      <div className="flex justify-center items-center space-x-2 text-indigo-400">
+                      <div className="flex justify-center items-center space-x-2 text-indigo-600">
                         <RefreshCw className="animate-spin" size={24} />
-                        <span className="font-medium">Loading users...</span>
+                        <span className="font-bold">Loading users...</span>
                       </div>
                     </td>
                   </tr>
                 ) : users.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="px-6 py-12 text-center text-slate-500 font-medium">
+                    <td colSpan="5" className="px-6 py-12 text-center text-[#5f728c] font-bold">
                       No users found matching your criteria.
                     </td>
                   </tr>
@@ -186,35 +186,35 @@ export default function UsersPage() {
                       exit={{ opacity: 0, scale: 0.95 }}
                       transition={{ delay: index * 0.05 }}
                       key={u._id} 
-                      className="hover:bg-white/[0.02] transition-colors group"
+                      className="hover:bg-slate-50 transition-colors group"
                     >
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10">
                             {u.profilePicture ? (
-                              <img loading="lazy" className="h-10 w-10 rounded-full object-cover border border-white/10" src={u.profilePicture} alt="" />
+                              <img loading="lazy" className="h-10 w-10 rounded-full object-cover border border-slate-200" src={u.profilePicture} alt="" />
                             ) : (
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-500/20 to-violet-500/20 flex items-center justify-center border border-indigo-500/30">
-                                <span className="text-indigo-400 font-bold uppercase">{u.username?.charAt(0) || '?'}</span>
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center border border-indigo-200">
+                                <span className="text-indigo-700 font-bold uppercase">{u.username?.charAt(0) || '?'}</span>
                               </div>
                             )}
                           </div>
                           <div className="ml-4 flex flex-col">
-                            <span className="text-sm font-bold text-white flex items-center gap-2">
+                            <span className="text-sm font-bold text-[#102033] flex items-center gap-2">
                               {u.username}
-                              {u.role === 'admin' && <Shield size={14} className="text-indigo-400" />}
+                              {u.role === 'admin' && <Shield size={14} className="text-indigo-600" />}
                             </span>
-                            <span className="text-sm text-slate-500">{u.email}</span>
+                            <span className="text-sm font-medium text-[#5f728c]">{u.email}</span>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border capitalize ${ROLE_COLORS[u.role] || 'bg-slate-500/10 text-slate-500 border-slate-500/20'}`}>
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border capitalize ${ROLE_COLORS[u.role] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                           {u.role}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border capitalize ${STATUS_COLORS[u.accountStatus] || 'bg-slate-500/10 text-slate-500 border-slate-500/20'}`}>
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border capitalize ${STATUS_COLORS[u.accountStatus] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                           {u.accountStatus === 'active' && <CheckCircle size={12} className="mr-1.5" />}
                           {u.accountStatus === 'pending' && <RefreshCw size={12} className="mr-1.5 animate-spin-slow" />}
                           {u.accountStatus === 'suspended' && <ShieldAlert size={12} className="mr-1.5" />}
@@ -223,37 +223,37 @@ export default function UsersPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         {u.accountStatus === 'suspended' && u.suspensionType ? (
-                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border capitalize ${SUSPENSION_COLORS[u.suspensionType] || 'bg-slate-500/10 text-slate-500 border-slate-500/20'}`}>
+                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border capitalize ${SUSPENSION_COLORS[u.suspensionType] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                             {u.suspensionType}
                           </span>
                         ) : (
-                          <span className="text-slate-600 text-sm font-medium px-4">-</span>
+                          <span className="text-[#5f728c] text-sm font-bold px-4">-</span>
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end space-x-3 opacity-0 group-hover:opacity-100 transition-opacity">
                           {u.accountStatus === 'pending' && (
                             <>
-                              <button onClick={() => handleAction(u._id, 'approve')} className="text-emerald-400 hover:text-emerald-300 p-2 rounded-xl hover:bg-emerald-400/10 transition-all" title="Approve">
+                              <button onClick={() => handleAction(u._id, 'approve')} className="text-emerald-600 hover:text-emerald-700 p-2 rounded-xl hover:bg-emerald-50 transition-all" title="Approve">
                                 <CheckCircle size={18} />
                               </button>
-                              <button onClick={() => handleAction(u._id, 'reject', true)} className="text-slate-500 hover:text-slate-300 p-2 rounded-xl hover:bg-white/10 transition-all" title="Reject">
+                              <button onClick={() => handleAction(u._id, 'reject', true)} className="text-slate-500 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition-all" title="Reject">
                                 <XCircle size={18} />
                               </button>
                             </>
                           )}
                           {u.accountStatus === 'active' && u.role !== 'admin' && (
                             <>
-                              <button onClick={() => handleAction(u._id, 'suspend', true)} className="text-orange-400 hover:text-orange-300 p-2 rounded-xl hover:bg-orange-400/10 transition-all" title="Suspend">
+                              <button onClick={() => handleAction(u._id, 'suspend', true)} className="text-orange-600 hover:text-orange-700 p-2 rounded-xl hover:bg-orange-50 transition-all" title="Suspend">
                                 <ShieldAlert size={18} />
                               </button>
-                              <button onClick={() => handleAction(u._id, 'ban', true)} className="text-red-400 hover:text-red-300 p-2 rounded-xl hover:bg-red-400/10 transition-all" title="Ban">
+                              <button onClick={() => handleAction(u._id, 'ban', true)} className="text-red-600 hover:text-red-700 p-2 rounded-xl hover:bg-red-50 transition-all" title="Ban">
                                 <Ban size={18} />
                               </button>
                             </>
                           )}
                           {(u.accountStatus === 'suspended' || u.accountStatus === 'rejected') && (
-                            <button onClick={() => handleAction(u._id, 'activate')} className="text-indigo-400 hover:text-indigo-300 p-2 rounded-xl hover:bg-indigo-400/10 transition-all" title="Activate / Reinstate">
+                            <button onClick={() => handleAction(u._id, 'activate')} className="text-indigo-600 hover:text-indigo-700 p-2 rounded-xl hover:bg-indigo-50 transition-all" title="Activate / Reinstate">
                               <RefreshCw size={18} />
                             </button>
                           )}
