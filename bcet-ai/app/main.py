@@ -2,6 +2,7 @@
 bcet-ai/app/main.py
 Entry point. Run locally: uvicorn app.main:app --reload --port 8000
 Railway runs this via railway.json's startCommand with $PORT injected.
+Trigger deployment update
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
